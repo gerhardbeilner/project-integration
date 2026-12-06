@@ -1,43 +1,54 @@
 # Mehr Bewerber zu aktiven Mitarbeitern
 
-## Empfehlung
-Bewerbung = sofort Portal-Zugang. Keine Hürde vor dem Portal (kein Calendly-Termin, kein Fragebogen davor).
-
+## Hauptweg (neu, Standard für alle Firmen)
 ```text
-Bewerbung -> Konto automatisch angelegt -> Mail + SMS mit Login-Link
-          -> 1 Klick: im Portal (Magic-Link, Passwort optional ändern)
-          -> erster Auftrag / Ansprechpartner im Chat
-          -> Telefontermin (Calendly/Anruf) nur optional für Rückfragen
+Bewerbung auf Landing Page
+  -> Konto wird sofort angelegt
+  -> Danke-Seite zeigt: Portal-Link (/login), E-Mail, generiertes Passwort,
+     Hinweis "Bitte Passwort nach dem ersten Login ändern", Knopf "Jetzt einloggen"
+  -> gleiche Zugangsdaten sofort per Mail + SMS (auch abends/nachts)
+  -> im Portal: Onboarding (Arbeitsvertrag, Ausweis/WebID)
+  -> Freischaltung durch Admin -> erste Aufträge
+  -> Rückfragen und Telefonate werden im Portal-Chat geklärt
 ```
+- Fragebogenstrecke bleibt als zweiter Weg erhalten, pro Firma einstellbar, damit wir beide Wege vergleichen können.
+- Calendly bleibt technisch unverändert, wird aber standardmäßig nicht genutzt.
 
-Warum: Jeder Schritt vor dem Portal kostet 30–50 % der Bewerber. Fragen und Bedingungen klären wir im Portal (Chat, kurzer Willkommens-Schritt), wenn der Bewerber schon „drin“ ist.
+## Nachrichten (Mail + SMS, Absender immer die jeweilige Firma)
+1. **Eingangsbestätigung mit Zugangsdaten**: sofort, rund um die Uhr.
+2. **Nicht eingeloggt** nach 2 h, 24 h und 72 h.
+3. **Eingeloggt, Onboarding offen** (Vertrag nicht unterschrieben oder Ausweis fehlt) nach 24 h und 72 h, mit Link direkt zum offenen Schritt.
+4. **Freigeschaltet ("Zusage")**, sobald der Admin den Mitarbeiter auf „Angenommen“ setzt: „Willkommen im Team, Ihr erster Auftrag wartet“ plus Link.
+5. **Freigeschaltet, aber kein Auftrag begonnen** nach 24 h und 72 h.
+6. **Inaktiv seit 7 Tagen**: Reaktivierung.
+- Sofortnachrichten (1 und 4) gehen immer raus. Erinnerungen (2, 3, 5, 6) gehen zwischen 8 und 21 Uhr raus, damit keine Beschwerden entstehen. Was nachts fällig wird, geht um 8 Uhr raus.
+- Abmeldung per „STOP“ wird beachtet.
 
-Zielwerte: 1000 Bewerber -> 600+ eingeloggt -> 300 aktiv.
-
-## Ablauf und Nachrichten
-1. **Sofort nach Bewerbung** (Mail + SMS): Eingangsbestätigung, Login-Link, Hinweis „Passwort bitte direkt ändern“, Portal-Adresse.
-2. **Nicht eingeloggt nach 2 h / 24 h / 72 h:** Erinnerung per Mail und SMS (SMS nur bei 2 h und 24 h).
-3. **Eingeloggt, aber kein Auftrag begonnen nach 24 h / 72 h:** Erinnerung mit Link direkt zum ersten Auftrag.
-4. **Zusage:** eigene Zusage-Mail + SMS (gibt es bisher nicht).
-5. **Inaktiv seit 7 Tagen:** Reaktivierungs-Nachricht.
-6. Calendly bleibt als optionaler Knopf „Rückfragen? Termin buchen“. Bestehende Calendly-Erinnerungen (kein Termin / nicht erschienen) laufen nur noch für Firmen, die Calendly ausdrücklich als Pflicht eingestellt haben.
-
-Alle Nachrichten haben die jeweilige Firma als Absender (Mail wie bisher, SMS mit dem Firmennamen).
+## Vertrag darf den Ablauf nicht mehr stoppen
+Wenn heute bei der Firma Angaben fehlen (Unterschrift, Handelsregister, Adresse, Geschäftsführer), sieht der Bewerber „Vertrag wird vorbereitet“ und steckt fest.
+Neu:
+- Der Mitarbeiter sieht und unterschreibt den Vertrag trotzdem sofort. Fehlende Firmenangaben werden nachgetragen, die Unterschrift der Firma folgt später und wird dann automatisch eingefügt.
+- Der Admin bekommt einen roten To-Do-Eintrag „Firma X: Vertragsdaten fehlen“ mit den fehlenden Feldern.
+- Beim Anlegen oder Veröffentlichen einer Landing Page warnt das System, wenn Vertragsdaten der Firma fehlen.
+- Ausweis/WebID kann parallel erledigt werden.
 
 ## SMS über seven.io
-- Pro Firma im Admin einstellbar: SMS an/aus, Absendername (max. 11 Zeichen).
-- Jede SMS wird protokolliert und ist im SMS-Bereich sichtbar. Abmeldung per „STOP“ wird beachtet.
-- Nachts (21–8 Uhr) gehen keine SMS raus, sie werden morgens verschickt.
+- Pro Firma einstellbar: SMS an/aus und Absendername (max. 11 Zeichen).
+- Jede gesendete SMS erscheint im SMS-Bereich.
 
 ## Messung
-In der Statistik ein Trichter pro Firma: Bewerbung -> Login -> erster Auftrag -> aktiv. So sehen wir, wo Bewerber hängen bleiben.
+Trichter pro Firma und Weg: Bewerbung -> Login -> Onboarding fertig -> freigeschaltet -> erster Auftrag -> aktiv.
+
+## WebID/Post-Ident-PDF in Aufträgen
+Der pro Auftrag hochgeladene PDF-Anhang hat beim Mitarbeiter bereits einen Download-Knopf. Im Bau prüfe ich, dass er auch auf der WebID-Seite des Auftrags sichtbar ist, und ergänze ihn dort, falls er fehlt.
 
 ## Technische Details
-- Prüfen, wie applications.ts heute Konten anlegt (Mail-Weg) und das pro Firma zum Standard machen; Magic-Link-Token für den Ein-Klick-Login.
-- Neue Erinnerungsstufen in send-application-reminders (not_logged_in_2h/24h/72h, no_task_started_24h/72h, inactive_7d, offer_sent); Calendly-Stufen hinter einer Firmeneinstellung.
-- SMS-Versand serverseitig über die seven.io-API, Schlüssel als Server-Geheimnis; Tabellen: sms_outbound (Protokoll), Firmenfelder sms_enabled, sms_sender_name; Opt-out-Liste.
-- Additive SQL-Migration in supabase/manual-migrations (eigener Server).
-- Tests für Erinnerungs-Zeitpunkte, Ruhezeiten und Opt-out.
+- applications.ts: Kontoanlage für den Hauptweg pro Firma als Standard; die Antwort liefert Login-URL und Einmal-Passwort an die Danke-Seite (data-lv-apply-Themes und Standard-Formular). Passwort-Hinweis wird bis zur Änderung im Portal-Kopf angezeigt.
+- send-application-reminders: neue Stufen not_logged_in_2h/24h/72h, onboarding_open_24h/72h, offer_accepted, no_task_started_24h/72h, inactive_7d; bestehende Calendly-Stufen nur aktiv, wenn die Firma diesen Weg nutzt. Ruhezeit-Regel in einer gemeinsamen Hilfsfunktion.
+- evaluateContractReadiness: der Zustand "blocked" wird zu "pending_company_data", der Mitarbeiter darf trotzdem unterschreiben; die Firmenunterschrift wird beim Erzeugen des Vertrags-PDFs später eingesetzt.
+- SMS-Versand serverseitig über die seven.io-API, Schlüssel als Server-Geheimnis; neue Tabellen sms_outbound und sms_optout, Firmenfelder sms_enabled, sms_sender_name, onboarding_flow.
+- Additive SQL-Migration in supabase/manual-migrations.
+- Tests: Erinnerungszeitpunkte, Ruhezeiten, Opt-out, Vertrags-Readiness.
 
 ## Offen
-- Sie legen ein seven.io-Konto an und geben den API-Schlüssel frei.
+- seven.io-Konto anlegen, mit E-Mail-Adresse der Firmendomain verifizieren lassen und den API-Schlüssel hinterlegen.
