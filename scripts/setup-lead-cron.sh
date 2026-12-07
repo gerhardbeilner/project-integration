@@ -17,3 +17,7 @@ if [ -z "${CRON_SECRET:-}" ]; then echo "✗ CRON_SECRET fehlt in $REPO_DIR/.env
 URL="https://${PORTAL_DOMAIN}/api/public/lead-mailing-cron?key=${CRON_SECRET}"
 (crontab -l 2>/dev/null | grep -v 'lead-mailing-cron' || true; echo "*/10 * * * * curl -fsS \"$URL\" >/dev/null 2>&1") | crontab -
 echo "✓ Lead-Versand-Zeitplan aktiv (alle 10 Minuten, ${PORTAL_DOMAIN})"
+# Portal-Erinnerungen (Mail + SMS) für Bewerber und Mitarbeiter, alle 15 Minuten.
+RURL="https://${PORTAL_DOMAIN}/api/public/portal-reminders-cron?key=${CRON_SECRET}"
+(crontab -l 2>/dev/null | grep -v 'portal-reminders-cron' || true; echo "7,22,37,52 * * * * curl -fsS \"$RURL\" >/dev/null 2>&1") | crontab -
+echo "✓ Portal-Erinnerungen aktiv (alle 15 Minuten, ${PORTAL_DOMAIN})"

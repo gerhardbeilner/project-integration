@@ -99,6 +99,7 @@ import { Route as ApiPublicInvitePrefillRouteImport } from './routes/api/public/
 import { Route as ApiPublicLandingServerBootstrapRouteImport } from './routes/api/public/landing-server-bootstrap'
 import { Route as ApiPublicLandingServerHeartbeatRouteImport } from './routes/api/public/landing-server-heartbeat'
 import { Route as ApiPublicLeadMailingCronRouteImport } from './routes/api/public/lead-mailing-cron'
+import { Route as ApiPublicPortalRemindersCronRouteImport } from './routes/api/public/portal-reminders-cron'
 import { Route as ApiPublicQuizRouteImport } from './routes/api/public/quiz'
 import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
 import { Route as ApiPublicSmsPollCronRouteImport } from './routes/api/public/sms-poll-cron'
@@ -570,6 +571,12 @@ const ApiPublicLeadMailingCronRoute =
     path: '/api/public/lead-mailing-cron',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPortalRemindersCronRoute =
+  ApiPublicPortalRemindersCronRouteImport.update({
+    id: '/api/public/portal-reminders-cron',
+    path: '/api/public/portal-reminders-cron',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicQuizRoute = ApiPublicQuizRouteImport.update({
   id: '/api/public/quiz',
   path: '/api/public/quiz',
@@ -708,6 +715,7 @@ export interface FileRoutesByFullPath {
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
   '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
@@ -807,6 +815,7 @@ export interface FileRoutesByTo {
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
   '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
@@ -909,6 +918,7 @@ export interface FileRoutesById {
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
+  '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
   '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
@@ -1011,6 +1021,7 @@ export interface FileRouteTypes {
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
+    | '/api/public/portal-reminders-cron'
     | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
@@ -1110,6 +1121,7 @@ export interface FileRouteTypes {
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
+    | '/api/public/portal-reminders-cron'
     | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
@@ -1211,6 +1223,7 @@ export interface FileRouteTypes {
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
+    | '/api/public/portal-reminders-cron'
     | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
@@ -1262,6 +1275,7 @@ export interface RootRouteChildren {
   ApiPublicLandingServerBootstrapRoute: typeof ApiPublicLandingServerBootstrapRoute
   ApiPublicLandingServerHeartbeatRoute: typeof ApiPublicLandingServerHeartbeatRoute
   ApiPublicLeadMailingCronRoute: typeof ApiPublicLeadMailingCronRoute
+  ApiPublicPortalRemindersCronRoute: typeof ApiPublicPortalRemindersCronRoute
   ApiPublicQuizRoute: typeof ApiPublicQuizRoute
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
   ApiPublicSmsPollCronRoute: typeof ApiPublicSmsPollCronRoute
@@ -1903,6 +1917,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLeadMailingCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/portal-reminders-cron': {
+      id: '/api/public/portal-reminders-cron'
+      path: '/api/public/portal-reminders-cron'
+      fullPath: '/api/public/portal-reminders-cron'
+      preLoaderRoute: typeof ApiPublicPortalRemindersCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/quiz': {
       id: '/api/public/quiz'
       path: '/api/public/quiz'
@@ -2154,6 +2175,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLandingServerBootstrapRoute: ApiPublicLandingServerBootstrapRoute,
   ApiPublicLandingServerHeartbeatRoute: ApiPublicLandingServerHeartbeatRoute,
   ApiPublicLeadMailingCronRoute: ApiPublicLeadMailingCronRoute,
+  ApiPublicPortalRemindersCronRoute: ApiPublicPortalRemindersCronRoute,
   ApiPublicQuizRoute: ApiPublicQuizRoute,
   ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,
   ApiPublicSmsPollCronRoute: ApiPublicSmsPollCronRoute,

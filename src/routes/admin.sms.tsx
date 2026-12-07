@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { EmptyState } from "@/components/EmptyState";
 import { Plus, Phone, MessageSquare, Trash2, RefreshCw, UserPlus, UserMinus, Copy, CheckCircle2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CompanySmsSettings } from "@/components/admin/CompanySmsSettings";
 import { useServerFn } from "@tanstack/react-start";
 import { pollAnosimSms } from "@/lib/sms-poll.functions";
 import { testAnosimConnection } from "@/lib/sms-test.functions";
@@ -248,6 +249,7 @@ function AdminSmsPage() {
 
   return (
     <div className="p-5 space-y-4">
+      <CompanySmsSettings />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-heading font-bold text-foreground">SIM-Modul</h1>

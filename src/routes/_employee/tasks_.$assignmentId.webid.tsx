@@ -30,6 +30,7 @@ import {
   ArrowLeft, ArrowRight, CheckCircle2, Copy, ExternalLink, Loader2,
   RotateCcw, ShieldCheck, Smartphone, Upload,
 } from "lucide-react";
+import { AssignmentIndividualDataView } from "@/components/AssignmentIndividualDataView";
 
 interface WebIdAssignmentRow {
   id: string;
@@ -43,6 +44,8 @@ interface WebIdAssignmentRow {
   individual_email: string | null;
   individual_password: string | null;
   individual_hint: string | null;
+  post_ident_pdf_url: string | null;
+  post_ident_pdf_name: string | null;
   task_templates: { title: string } | null;
 }
 
@@ -74,7 +77,7 @@ function WebIdStationPage() {
       if (!assignmentId) return;
       const { data } = await supabase
         .from("task_assignments")
-        .select("id, user_id, webid_client_name, webid_status, webid_start_url, webid_started_at, webid_confirmed_at, individual_case_number, individual_email, individual_password, individual_hint, task_templates(title)")
+        .select("id, user_id, webid_client_name, webid_status, webid_start_url, webid_started_at, webid_confirmed_at, individual_case_number, individual_email, individual_password, individual_hint, post_ident_pdf_url, post_ident_pdf_name, task_templates(title)")
         .eq("id", assignmentId)
         .maybeSingle();
       if (!active) return;
@@ -297,6 +300,14 @@ function WebIdStationPage() {
             </CardContent>
           </Card>
 
+          {row.post_ident_pdf_url && (
+            <AssignmentIndividualDataView data={{
+              individual_phone: null,
+              individual_hint: null,
+              post_ident_pdf_url: row.post_ident_pdf_url,
+              post_ident_pdf_name: row.post_ident_pdf_name,
+            }} />
+          )}
           {row.individual_hint && (
             <Card>
               <CardHeader className="pb-2"><CardTitle className="text-sm">Hinweis</CardTitle></CardHeader>

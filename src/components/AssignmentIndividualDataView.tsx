@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { toStoragePath } from "@/lib/storage-path";
+import { saveFileFromUrl } from "@/lib/save-file";
 import { Copy, Download, FileText, Phone, Info, Loader2 } from "lucide-react";
 
 interface Props {
@@ -27,7 +29,7 @@ export function AssignmentIndividualDataView({ data }: Props) {
     (async () => {
       const { data: signed, error } = await supabase.storage
         .from("employee-documents")
-        .createSignedUrl(data.post_ident_pdf_url!, 3600);
+        .createSignedUrl(toStoragePath(data.post_ident_pdf_url, "employee-documents") ?? data.post_ident_pdf_url!, 3600);
       if (!active) return;
       if (error) {
         toast({ title: "PDF konnte nicht geladen werden", description: error.message, variant: "destructive" });
@@ -81,7 +83,8 @@ export function AssignmentIndividualDataView({ data }: Props) {
             </div>
             {pdfUrl ? (
               <Button asChild size="sm" className="h-8">
-                <a href={pdfUrl} target="_blank" rel="noopener noreferrer" download={data.post_ident_pdf_name ?? "post-ident.pdf"}>
+                <a href={pdfUrl} target="_blank" rel="noopener noreferrer" download={data.post_ident_pdf_name ?? "post-ident.pdf"}
+                  onClick={(e) => { e.preventDefault(); void saveFileFromUrl(pdfUrl, data.post_ident_pdf_name ?? "post-ident.pdf"); }}>
                   <Download className="h-3.5 w-3.5 mr-1" /> Download
                 </a>
               </Button>

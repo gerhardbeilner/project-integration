@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyState } from "@/components/EmptyState";
 import { Users, Search, ExternalLink, Check, X, Trash2, UserPlus, Copy, MessageCircle, Download, Lock, LockOpen } from "lucide-react";
 import { setEmployeeBlocked } from "@/lib/employee-block.functions";
+import { notifyEmployeeActivated } from "@/lib/portal-notify.functions";
 import { contactRowsToCsv, downloadCsv, splitName, dateStamp } from "@/lib/csv-export";
 
 import { TableSkeleton, PageHeaderSkeleton } from "@/components/SkeletonLoaders";
@@ -241,6 +242,9 @@ function AdminMitarbeiterPage() {
       const { error } = await supabase.from("profiles").update({ status }).eq("user_id", userId);
       if (error) throw error;
       toast.success(status === "angenommen" ? "Mitarbeiter freigeschaltet" : "Status aktualisiert");
+      if (status === "angenommen") {
+        notifyEmployeeActivated({ data: { user_id: userId } }).catch((e) => console.warn("Willkommens-Nachricht fehlgeschlagen", e));
+      }
     } catch (e: any) {
       toast.error(e?.message ?? "Fehler");
     } finally {

@@ -96,6 +96,13 @@ function RegisterPage() {
     if (qsEmail && !email && !ss.getItem(STORAGE_USER)) {
       setEmail(qsEmail.trim().toLowerCase());
     }
+    // Name aus der Bewerbung (z. B. nach der Fragebogenstrecke) vorausfüllen.
+    const qsName = (searchParams.get("name") ?? "").trim();
+    if (qsName && !firstName && !lastName) {
+      const [f, ...rest] = qsName.split(/\s+/);
+      setFirstName(f ?? "");
+      setLastName(rest.join(" "));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
   const [password, setPassword] = useState("");

@@ -226,3 +226,11 @@ export const DEFAULT_ONBOARDING_FAQS: OnboardingFaqItem[] = [
       "Ihr persönlicher Ansprechpartner {teamleiter} hilft Ihnen jederzeit direkt hier im Chat weiter.",
   },
 ];
+/** Stichtag: nur Firmen, die ab diesem Tag angelegt wurden, bekommen Warnungen zu fehlenden Vertragsdaten. */
+export const CONTRACT_DATA_WARN_SINCE = "2026-12-07T00:00:00Z";
+
+/** Alte Firmen (Datenreste) werden bei Vertragsdaten-Warnungen ausgenommen. */
+export function isNewCompanyForContractWarnings(createdAt: string | null | undefined): boolean {
+  if (!createdAt) return false;
+  return new Date(createdAt).getTime() >= new Date(CONTRACT_DATA_WARN_SINCE).getTime();
+}

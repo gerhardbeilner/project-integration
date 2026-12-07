@@ -57,7 +57,7 @@ function SettingsPage() {
       return;
     }
     setPwLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
     setPwLoading(false);
     if (error) {
       toast({ title: "Fehler", description: translateAuthError(error.message), variant: "destructive" });

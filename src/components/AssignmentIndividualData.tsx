@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { FileUp, Save, Trash2, Settings2, FileText, Loader2, Download } from "lucide-react";
 import { useWebIdEnabled } from "@/lib/webid";
 import { toStoragePath } from "@/lib/storage-path";
+import { saveFileFromUrl } from "@/lib/save-file";
 
 export interface IndividualData {
   individual_instructions: string | null;
@@ -144,7 +145,7 @@ export function AssignmentIndividualData({ assignmentId, userId, initial, templa
       toast({ title: "Download fehlgeschlagen", description: error?.message ?? "Link konnte nicht erzeugt werden.", variant: "destructive" });
       return;
     }
-    window.open(signed.signedUrl, "_blank", "noopener,noreferrer");
+    await saveFileFromUrl(signed.signedUrl, data.post_ident_pdf_name || "post-ident.pdf");
   };
 
   const hasAny = data.individual_instructions || data.individual_phone || data.individual_hint || data.post_ident_pdf_url
@@ -253,11 +254,14 @@ export function AssignmentIndividualData({ assignmentId, userId, initial, templa
                 <div className="flex items-center justify-between rounded-lg bg-muted/50 border border-border px-3 py-2">
                   <div className="flex items-center gap-2 text-sm min-w-0">
                     <FileText className="h-4 w-4 text-primary shrink-0" />
-                    <span className="truncate">{data.post_ident_pdf_name ?? "PDF"}</span>
+                    <button type="button" onClick={downloadPdf} className="truncate text-left hover:underline" title="PDF herunterladen">
+                      {data.post_ident_pdf_name ?? "PDF"}
+                    </button>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Button type="button" variant="ghost" size="sm" className="h-7" disabled={downloadingPdf} onClick={downloadPdf} title="PDF herunterladen">
-                      {downloadingPdf ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                    <Button type="button" variant="outline" size="sm" className="h-7" disabled={downloadingPdf} onClick={downloadPdf}>
+                      {downloadingPdf ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1" />}
+                      Herunterladen
                     </Button>
                     <Button variant="ghost" size="sm" className="h-7 text-destructive" onClick={removePdf}>
                       <Trash2 className="h-3.5 w-3.5" />

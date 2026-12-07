@@ -720,6 +720,25 @@ export const Route = createFileRoute("/api/public/applications")({
           } catch (e) { console.warn("[applications fast] skip drip queue:", e); }
         }
 
+        // Mail-Modus: Konto sofort anlegen, Zugangsdaten auf der Danke-Seite + per Mail/SMS.
+        let portal_access: { email: string; password: string; login_url: string } | null = null;
+        const isMailMode = (landingPage as any)?.booking_mode === "email";
+        if (isMailMode && wasNewlyCreated && resolvedTenantId && !d.is_test && appId) {
+          try {
+            const { tenant: accTenant } = await loadMailTenant();
+            const portalBase = d.portal_url?.replace(/\/+$/, "") || portalBaseFromTenant(accTenant);
+            if (portalBase) {
+              const { createPortalAccountForApplication } = await import("@/lib/portal-account.server");
+              const res = await createPortalAccountForApplication(supabaseAdmin, {
+                applicationId: appId, email: d.email, fullName: d.full_name, phone: d.phone ?? null,
+                tenantId: resolvedTenantId, portalBase,
+              });
+              portal_access = res.access;
+              if (!res.access) console.warn("[applications] portal_account_skipped", { requestId, reason: res.reason });
+            }
+          } catch (e) { console.warn("[applications] portal_account_failed", e); }
+        }
+
         // Eingangsbestätigung an Bewerber – für ALLE Flows (inkl. Fast-Track).
         // Nur beim ersten Einreichen (wasNewlyCreated). Termin-Link
         // (Calendly/eigenes System/Broker) wird als Button eingebettet.
@@ -739,7 +758,7 @@ export const Route = createFileRoute("/api/public/applications")({
           ? (await loadMailTenant()).tenant?.mailless_mode === true
           : false;
         const shouldSendConfirmation =
-          wasNewlyCreated && resolvedTenantId && !d.is_test && !calendlyHandlesMail && !maillessTenant;
+          wasNewlyCreated && resolvedTenantId && !d.is_test && !calendlyHandlesMail && !maillessTenant && !portal_access;
 
         console.log("[applications] confirmation_decision", {
           requestId,
@@ -823,6 +842,40 @@ export const Route = createFileRoute("/api/public/applications")({
 
 
 
+        // Sofortnachrichten (rund um die Uhr): Zugangsdaten bzw. Eingangsbestätigung per Mail/SMS.
+        if (wasNewlyCreated && resolvedTenantId && !d.is_test) {
+          const { tenant: msgTenant } = await loadMailTenant().catch(() => ({ tenant: null as any }));
+          const company = String(msgTenant?.name ?? "Ihr Team");
+          const { sendCompanySms } = await import("@/lib/sms-seven.server");
+          if (portal_access) {
+            try {
+              const { sendPortalMail } = await import("@/lib/portal-mail.server");
+              const mailRes = await sendPortalMail({
+                to: d.email, fullName: d.full_name, tenantId: resolvedTenantId, applicationId: appId,
+                link: portal_access.login_url,
+                subject: `Willkommen bei ${company} – Ihre Zugangsdaten`,
+                headline: "Ihre Bewerbung ist eingegangen",
+                intro: `Vielen Dank für Ihre Bewerbung! Ihr Zugang zum Mitarbeiter-Portal ist bereits eingerichtet.\n\nPortal: ${portal_access.login_url}\nE-Mail: ${portal_access.email}\nPasswort: ${portal_access.password}\n\nBitte ändern Sie Ihr Passwort direkt nach dem ersten Login. Im Portal geht es dann mit Ihrem Arbeitsvertrag weiter. Fragen klären wir gern im Portal-Chat.`,
+                buttonLabel: "Jetzt einloggen",
+                requestId: `portal-access-${appId}`,
+              });
+              email_status = mailRes.ok
+                ? { attempted: true, status: "sent", template: "portal_access" }
+                : { attempted: true, status: "failed", template: "portal_access", reason: mailRes.reason };
+              await logMailResult("application_received", mailRes.ok ? "sent" : "failed", mailRes.reason);
+            } catch (e) { console.warn("[applications] portal_access_mail_failed", e); }
+            await sendCompanySms(supabaseAdmin, {
+              tenantId: resolvedTenantId, applicationId: appId, phone: d.phone, kind: "portal_access",
+              text: `${company}: Danke für Ihre Bewerbung! Ihr Zugang: ${portal_access.login_url} E-Mail: ${portal_access.email} Passwort: ${portal_access.password} Bitte Passwort nach dem Login ändern.`,
+            }).catch((e: unknown) => console.warn("[applications] sms failed", e));
+          } else {
+            await sendCompanySms(supabaseAdmin, {
+              tenantId: resolvedTenantId, applicationId: appId, phone: d.phone, kind: "application_received",
+              text: `${company}: Danke für Ihre Bewerbung! Wir haben sie erhalten.${redirect_url && /^https?:\/\//.test(redirect_url) ? ` Nächster Schritt: ${redirect_url}` : " Alle Infos kommen per E-Mail."}`,
+            }).catch((e: unknown) => console.warn("[applications] sms failed", e));
+          }
+        }
+
         console.log("[applications] response", {
           requestId,
           application_id: appId,
@@ -831,7 +884,7 @@ export const Route = createFileRoute("/api/public/applications")({
           has_broker: !!broker_block,
           email_status,
         });
-        return json({ success: true, flow_type: d.flow_type ?? "classic", redirect_url, broker: broker_block, email_status, booking_error });
+        return json({ success: true, flow_type: d.flow_type ?? "classic", redirect_url, broker: broker_block, email_status, booking_error, portal_access });
 
 
       },

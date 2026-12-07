@@ -1,7 +1,7 @@
 import { missingImprintFields } from "./portal-legal";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { evaluateContractReadiness, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
+import { evaluateContractReadiness, isNewCompanyForContractWarnings, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
 import { buildActiveTenantIds, filterActiveLandings, isProfileForActiveTenant } from "./admin-todo-filter";
 
 export interface AdminTodoItem {
@@ -42,7 +42,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
       db
         .from("tenants")
         .select(
-          "id, name, archived_at, company_email, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
+          "id, name, archived_at, created_at, company_email, logo_url, company_address, company_city, company_ceo_name, company_signature_url, company_register_court, company_register_number, company_phone, team_leader_name, team_leader_avatar_url, allowed_employment_types",
         )
         .order("name"),
       db.from("contract_templates").select("id, tenant_id, employment_type, updated_at"),
@@ -250,12 +250,12 @@ export const getAdminTodos = createServerFn({ method: "GET" })
         templateUpdatedAt: matchingTpl?.updated_at ?? null,
       });
 
-      if (readiness.state === "blocked") {
+      if (readiness.state === "blocked" && isNewCompanyForContractWarnings((t as { created_at?: string | null } | undefined)?.created_at)) {
         items.push({
           id: `emp-contract-${p.user_id}`,
           scope: "employee",
           severity: "block",
-          title: `${p.full_name || "Mitarbeiter"}: Vertrag blockiert`,
+          title: `${t?.name ?? "Firma"}: Vertragsdaten fehlen (${p.full_name || "Mitarbeiter"})`,
           detail: readiness.blockReasons.join(" · "),
           href: `/admin/personen/${p.user_id}`,
           tenantId: p.tenant_id,
@@ -266,6 +266,38 @@ export const getAdminTodos = createServerFn({ method: "GET" })
         });
       }
     }
+
+    // 3) Onboarding fertig → Admin schaltet frei (Bewerber warten sonst ohne Aufträge).
+    try {
+      const ready = profiles.filter((p) => p.contract_signed_at && p.status !== "angenommen" && isProfileForActiveTenant(p, activeTenantIds));
+      if (ready.length) {
+        const { data: kycRows } = await db
+          .from("kyc_verifications")
+          .select("user_id, status")
+          .in("user_id", ready.map((p) => p.user_id));
+        const idDone = new Set(
+          (kycRows ?? [])
+            .filter((k: any) => k.status && !["nicht_gestartet", "abgelehnt"].includes(String(k.status)))
+            .map((k: any) => k.user_id as string),
+        );
+        for (const p of ready) {
+          if (!idDone.has(p.user_id)) continue;
+          const t = tenants.find((x) => x.id === p.tenant_id);
+          items.push({
+            id: `emp-activate-${p.user_id}`,
+            scope: "employee",
+            severity: "warn",
+            title: `${p.full_name || "Mitarbeiter"}: Onboarding fertig, bitte freischalten`,
+            detail: "Vertrag unterschrieben und Ausweis hochgeladen. Nach der Freischaltung geht automatisch die Willkommens-Nachricht raus.",
+            href: "/admin/mitarbeiter",
+            tenantId: p.tenant_id,
+            tenantName: t?.name ?? null,
+            userId: p.user_id,
+            employeeName: p.full_name || "Mitarbeiter",
+          });
+        }
+      }
+    } catch (e) { console.warn("[admin-todo] activation check failed", e); }
 
     const totalBlocking = items.filter((i) => i.severity === "block").length;
     const totalWarnings = items.filter((i) => i.severity === "warn").length;
@@ -322,7 +354,7 @@ export const regenerateUnsignedContract = createServerFn({ method: "POST" })
         companyCeoName: t?.company_ceo_name ?? null,
       });
 
-      if (readiness.state !== "blocked") {
+      if (readiness.state !== "signed") {
         await db.from("chat_messages").insert({
           sender_id: profile.team_leader_id,
           receiver_id: profile.user_id,

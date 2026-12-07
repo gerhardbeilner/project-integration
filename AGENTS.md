@@ -42,3 +42,7 @@
 - Portal cleanup uses administrator-only `set_portal_archive` to retain every record and tenant/source relationship; archive hides companies/pages from current pickers and To-Dos, restoration leaves publication off. Why: destructive detaching breaks contracts and loses historical attribution.
 - Portal legal routes read only the explicit company/legal projection via `get_portal_legal`, with tenant IDs in legal links and plaintext overrides. Why: legal pages must work without login or exposing tenant credentials.
 - Changes to the existing self-hosted database ship as additive, transactional SQL in `supabase/manual-migrations`; do not provision a replacement database for this instance. Why: existing accounts and data must stay on the production backend.
+
+- Portal reminder rules (stages, quiet hours 8–21 Berlin, phone/sender normalization) live only in src/lib/portal-reminders.ts; /api/public/portal-reminders-cron locks each stage in portal_reminder_log before sending. Why: no reminder twice, one rule for tests and cron.
+- All SMS go through src/lib/sms-seven.server.ts (seven.io, sender = tenant sms_sender_name or name, logs to sms_outbound, honors sms_optout). Why: company is always the sender and every SMS is auditable.
+- Landing booking_mode "email" creates the portal account in /api/public/applications and returns portal_access to the page; credentials are never put in URLs. Why: applicants reach the portal without a self-registration step.

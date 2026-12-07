@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { OnboardingStepHeader } from "@/components/OnboardingStepHeader";
 import { OnboardingTrustBox } from "@/components/OnboardingTrustBox";
-import { evaluateContractReadiness } from "@/lib/onboarding-checks";
 import { ArrowLeft, CheckCircle2, Loader2, Download, Briefcase } from "lucide-react";
 import StepContract from "@/components/register/StepContract";
 import { SupportCTA } from "@/components/SupportCTA";
@@ -546,27 +545,7 @@ function ContractPage() {
           </div>
         </div>
         {(() => {
-          const t = (tenant as any) ?? null;
-          const readiness = evaluateContractReadiness({
-            signedAt: profile?.contract_signed_at ?? null,
-            companySignatureUrl: t?.company_signature_url ?? null,
-            companyRegisterNumber: t?.company_register_number ?? null,
-            companyRegisterCourt: t?.company_register_court ?? null,
-            companyAddress: t?.company_address ?? null,
-            companyCeoName: t?.company_ceo_name ?? null,
-          });
-          if (t && readiness.state === "blocked") {
-            return (
-              <Card>
-                <CardContent className="py-8 text-center space-y-2">
-                  <p className="font-semibold text-foreground">Ihr Arbeitsvertrag wird gerade vorbereitet</p>
-                  <p className="text-sm text-muted-foreground">
-                    Sobald Ihr Vertrag vollständig bereitliegt, erhalten Sie automatisch eine Nachricht im Chat.
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          }
+          // Fehlende Firmenangaben blockieren den Mitarbeiter nicht (Conversion); der Admin sieht sie als To-Do.
           return (
         <Card>
           <CardContent className="pt-6">

@@ -279,6 +279,12 @@ export default function EmployeeLayout() {
       />
       <main className="portal-content flex-1 min-w-0 pb-10">
         {!contractPending && !kycOpen && onboardingDone && <GuidedOnboarding />}
+        {user?.user_metadata?.["must_change_password"] === true && location.pathname !== "/settings" && (
+          <div className="mx-4 mt-4 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-sm text-foreground grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <span className="min-w-0">Bitte ändern Sie jetzt Ihr vorläufiges Passwort.</span>
+            <button type="button" onClick={() => navigate("/settings")} className="shrink-0 font-semibold underline">Passwort ändern</button>
+          </div>
+        )}
         <Outlet />
       </main>
       <FloatingChat />
