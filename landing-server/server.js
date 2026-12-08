@@ -510,7 +510,9 @@ function rewriteApplyLinks(html) {
 
 function injectLandingConfig(html, row, mode, leadFired) {
   const esc = (s) => String(s || "").replace(/[<>"']/g, (c) => ({ "<": "\\u003c", ">": "\\u003e", '"': '\\"', "'": "\\'" }[c]));
-  const rawApi = row.branding?.api_endpoint || PORTAL_API_ENDPOINT;
+  // Die .env ist die eine Quelle der Wahrheit: der Bewerbungs-Endpoint ist für alle Firmen gleich.
+  // Ein in der Landing gespeicherter Wert ist nur noch Fallback (z.B. wenn die .env leer ist).
+  const rawApi = PORTAL_API_ENDPOINT || row.branding?.api_endpoint;
   const apiEndpoint = String(rawApi || "").trim().replace(/[.,;\s]+$/g, "").replace(/\/api\/public\/application\/?$/i, "/api/public/applications");
   if (!/^https?:\/\//i.test(apiEndpoint)) {
     console.error("[landing] PORTAL_API_ENDPOINT fehlt – Bewerbungsformular kann nicht senden:", row.domain || row.slug);
