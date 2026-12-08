@@ -64,7 +64,7 @@ const clean: PortalThemeTokens = {
   warnText: "font-sans text-xs text-foreground",
   warnAction: "font-sans text-xs font-medium text-primary underline hover:no-underline",
   errorBox: "rounded-lg border border-destructive/30 bg-destructive/10 p-3 font-sans text-sm text-destructive",
-  wizardPage: "min-h-screen flex items-center justify-center bg-muted/30 p-4 font-sans",
+  wizardPage: "min-h-screen flex flex-col items-center justify-center bg-muted/30 p-4 font-sans",
   wizardCard: "w-full max-w-lg border border-border bg-card shadow-sm",
 };
 
@@ -76,7 +76,7 @@ const office: PortalThemeTokens = {
   cardPadding: "p-7 sm:p-9 space-y-6",
   heading: "text-2xl font-heading font-semibold text-foreground",
   dividerLabel: "bg-card px-3 font-sans text-muted-foreground",
-  wizardPage: "min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-background font-sans",
+  wizardPage: "min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-background font-sans",
   wizardCard: "w-full max-w-lg rounded-xl border border-border/60 bg-card shadow-2xl",
 };
 

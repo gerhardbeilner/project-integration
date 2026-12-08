@@ -148,7 +148,7 @@
             var slot = document.createElement('div'); slot.id = 'booking-inline-host'; slot.style.marginTop = '24px'; host.appendChild(slot);
             window.LandingBooking.renderInline(slot, tm[1], { emailStatus: (res && res.email_status) || null });
           } else if (res && res.redirect_url && /^https?:\/\//i.test(res.redirect_url) && host) {
-            var a = document.createElement('a'); a.href = res.redirect_url; a.textContent = 'Jetzt Termin vereinbaren →'; a.className = 'lvx-apply-next'; host.appendChild(a);
+            var a = document.createElement('a'); a.href = res.redirect_url; a.textContent = (/calendly|\/buchen\//i.test(res.redirect_url) ? 'Jetzt Termin vereinbaren →' : 'Weiter zum Mitarbeiter-Portal →'); a.className = 'lvx-apply-next'; host.appendChild(a);
           }
           try { (thanks || box).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
         })

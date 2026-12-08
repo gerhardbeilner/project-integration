@@ -139,36 +139,82 @@ function QuizFlowPage() {
     );
   }
 
-  const pct = Math.round(((step + 1) / total) * 100);
+  const pct = Math.round((step / total) * 100);
+  const firstName = (data.full_name || "").split(/\s+/)[0];
+  const cheers = ["Los geht's!", "Super, weiter so!", "Fast geschafft!", "Prima!", "Gleich fertig!"];
+  const cheer = step === 0 ? `Hallo ${firstName} 👋` : step + 1 === total ? "Letzte Frage!" : cheers[step % cheers.length];
+  const letters = "ABCDEFGH";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-6">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{data.team_leader.companyName}</span>
-            <span>Frage {step + 1} von {total}</span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
+    <div className="relative min-h-screen overflow-hidden bg-background p-4 sm:p-6 flex flex-col items-center justify-center">
+      <div aria-hidden className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/15 blur-3xl animate-pulse" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-primary/10 blur-3xl" />
+
+      <div className="relative w-full max-w-xl space-y-5">
+        <div className="flex items-center gap-3">
+          {data.team_leader.avatarUrl ? (
+            <img src={data.team_leader.avatarUrl} alt={data.team_leader.name} className="h-11 w-11 rounded-full object-cover ring-2 ring-primary/30" />
+          ) : (
+            <div className="h-11 w-11 rounded-full bg-primary text-primary-foreground grid place-items-center font-bold">
+              {data.team_leader.companyName.slice(0, 1)}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-sm font-semibold truncate">{data.team_leader.companyName}</p>
+            <p className="text-xs text-muted-foreground">Kurzer Eignungs-Check · ca. 1 Minute</p>
           </div>
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-semibold leading-snug">{current?.question}</h1>
+        <div className="rounded-3xl border border-border bg-card/90 backdrop-blur p-6 sm:p-8 shadow-xl space-y-6">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-medium">
+              <span className="text-primary">{cheer}</span>
+              <span className="text-muted-foreground">Frage {step + 1} von {total}</span>
+            </div>
+            <div className="flex gap-1.5">
+              {data.questions.map((q, i) => (
+                <div key={q.id} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-primary" : i === step ? "bg-primary/50" : "bg-muted"}`} />
+              ))}
+            </div>
+          </div>
 
-        <div className="grid gap-3">
-          {(current?.options ?? []).map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              disabled={saving}
-              onClick={() => pickOption(opt)}
-              className="w-full text-left rounded-xl border border-border bg-background hover:border-primary hover:bg-primary/5 px-4 py-3.5 text-sm font-medium transition-colors"
-            >
-              {opt}
-            </button>
-          ))}
+          <div key={current?.id} className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
+            <h1 className="text-xl sm:text-2xl font-bold leading-snug">{current?.question}</h1>
+            <div className="grid gap-3">
+              {(current?.options ?? []).map((opt, i) => {
+                const picked = answers.find((a) => a.question_id === current?.id)?.answer_text === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={saving}
+                    onClick={() => pickOption(opt)}
+                    className={`group w-full flex items-center gap-3 text-left rounded-2xl border-2 px-4 py-3.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md active:scale-[0.99] disabled:opacity-60 ${picked ? "border-primary bg-primary/10" : "border-border bg-background"}`}
+                  >
+                    <span className={`h-8 w-8 shrink-0 rounded-lg grid place-items-center text-xs font-bold transition-colors ${picked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground"}`}>
+                      {letters[i] ?? i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">{opt}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 text-primary" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            {step > 0 ? (
+              <button type="button" onClick={() => setStep((s) => s - 1)} className="text-xs text-muted-foreground hover:text-foreground">
+                ← Zurück
+              </button>
+            ) : <span />}
+            <span className="text-xs text-muted-foreground">{pct}% erledigt</span>
+          </div>
         </div>
+
+        <p className="text-center text-xs text-muted-foreground">
+          Keine falschen Antworten – danach geht es direkt ins Mitarbeiter-Portal.
+        </p>
       </div>
     </div>
   );
