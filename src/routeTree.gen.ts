@@ -104,6 +104,7 @@ import { Route as ApiPublicQuizRouteImport } from './routes/api/public/quiz'
 import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
 import { Route as ApiPublicSmsPollCronRouteImport } from './routes/api/public/sms-poll-cron'
 import { Route as ApiPublicTtsTestRouteImport } from './routes/api/public/tts-test'
+import { Route as ApiPublicTwilioSmsInboundRouteImport } from './routes/api/public/twilio-sms-inbound'
 import { Route as InterviewVoiceAppIdRouteImport } from './routes/interview.voice.$appId'
 import { Route as TerminBuchenTokenRouteImport } from './routes/termin.buchen.$token'
 import { Route as EmployeeTasksAssignmentIdWebidRouteImport } from './routes/_employee/tasks_.$assignmentId.webid'
@@ -597,6 +598,12 @@ const ApiPublicTtsTestRoute = ApiPublicTtsTestRouteImport.update({
   path: '/api/public/tts-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTwilioSmsInboundRoute =
+  ApiPublicTwilioSmsInboundRouteImport.update({
+    id: '/api/public/twilio-sms-inbound',
+    path: '/api/public/twilio-sms-inbound',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InterviewVoiceAppIdRoute = InterviewVoiceAppIdRouteImport.update({
   id: '/interview/voice/$appId',
   path: '/interview/voice/$appId',
@@ -720,6 +727,7 @@ export interface FileRoutesByFullPath {
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
+  '/api/public/twilio-sms-inbound': typeof ApiPublicTwilioSmsInboundRoute
   '/interview/voice/$appId': typeof InterviewVoiceAppIdRoute
   '/termin/buchen/$token': typeof TerminBuchenTokenRoute
   '/admin/tasks/': typeof AdminTasksIndexRoute
@@ -820,6 +828,7 @@ export interface FileRoutesByTo {
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
+  '/api/public/twilio-sms-inbound': typeof ApiPublicTwilioSmsInboundRoute
   '/interview/voice/$appId': typeof InterviewVoiceAppIdRoute
   '/termin/buchen/$token': typeof TerminBuchenTokenRoute
   '/admin/tasks': typeof AdminTasksIndexRoute
@@ -923,6 +932,7 @@ export interface FileRoutesById {
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
+  '/api/public/twilio-sms-inbound': typeof ApiPublicTwilioSmsInboundRoute
   '/interview/voice/$appId': typeof InterviewVoiceAppIdRoute
   '/termin/buchen/$token': typeof TerminBuchenTokenRoute
   '/admin/tasks/': typeof AdminTasksIndexRoute
@@ -1026,6 +1036,7 @@ export interface FileRouteTypes {
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
+    | '/api/public/twilio-sms-inbound'
     | '/interview/voice/$appId'
     | '/termin/buchen/$token'
     | '/admin/tasks/'
@@ -1126,6 +1137,7 @@ export interface FileRouteTypes {
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
+    | '/api/public/twilio-sms-inbound'
     | '/interview/voice/$appId'
     | '/termin/buchen/$token'
     | '/admin/tasks'
@@ -1228,6 +1240,7 @@ export interface FileRouteTypes {
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
+    | '/api/public/twilio-sms-inbound'
     | '/interview/voice/$appId'
     | '/termin/buchen/$token'
     | '/admin/tasks/'
@@ -1280,6 +1293,7 @@ export interface RootRouteChildren {
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
   ApiPublicSmsPollCronRoute: typeof ApiPublicSmsPollCronRoute
   ApiPublicTtsTestRoute: typeof ApiPublicTtsTestRoute
+  ApiPublicTwilioSmsInboundRoute: typeof ApiPublicTwilioSmsInboundRoute
   InterviewVoiceAppIdRoute: typeof InterviewVoiceAppIdRoute
   TerminBuchenTokenRoute: typeof TerminBuchenTokenRoute
   ApiPublicLandingServerFilesSplatRoute: typeof ApiPublicLandingServerFilesSplatRoute
@@ -1952,6 +1966,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTtsTestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/twilio-sms-inbound': {
+      id: '/api/public/twilio-sms-inbound'
+      path: '/api/public/twilio-sms-inbound'
+      fullPath: '/api/public/twilio-sms-inbound'
+      preLoaderRoute: typeof ApiPublicTwilioSmsInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/interview/voice/$appId': {
       id: '/interview/voice/$appId'
       path: '/interview/voice/$appId'
@@ -2180,6 +2201,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,
   ApiPublicSmsPollCronRoute: ApiPublicSmsPollCronRoute,
   ApiPublicTtsTestRoute: ApiPublicTtsTestRoute,
+  ApiPublicTwilioSmsInboundRoute: ApiPublicTwilioSmsInboundRoute,
   InterviewVoiceAppIdRoute: InterviewVoiceAppIdRoute,
   TerminBuchenTokenRoute: TerminBuchenTokenRoute,
   ApiPublicLandingServerFilesSplatRoute: ApiPublicLandingServerFilesSplatRoute,

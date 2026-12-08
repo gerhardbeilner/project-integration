@@ -3,6 +3,7 @@
  * Zugang: TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN (Server-Umgebung), optional TWILIO_FROM. Jede SMS landet in sms_outbound.
  */
 import { normalizePhone, toSenderId } from "./portal-reminders";
+import { replyHint } from "./sms-inbound";
 
 export interface CompanySmsInput {
   tenantId: string | null;
@@ -11,6 +12,8 @@ export interface CompanySmsInput {
   phone: string | null | undefined;
   text: string;
   kind: string;
+  /** Absender-Nummer statt Firmenname (z. B. Antwort über die Empfangsnummer). */
+  fromOverride?: string | null;
 }
 
 export type CompanySmsResult = { status: "sent" | "failed" | "skipped"; reason?: string };
@@ -22,18 +25,19 @@ export async function sendCompanySms(sb: any, input: CompanySmsInput): Promise<C
 
   const { data: tenant } = await sb
     .from("tenants")
-    .select("name, sms_enabled, sms_sender_name")
+    .select("name, sms_enabled, sms_sender_name, sms_reply_number")
     .eq("id", input.tenantId)
     .maybeSingle();
   if (!tenant?.sms_enabled) return { status: "skipped", reason: "sms_disabled" };
 
   const { data: optout } = await sb.from("sms_optout").select("phone").eq("phone", to).maybeSingle();
-  const sender = toSenderId(tenant.sms_sender_name || tenant.name);
+  const sender = input.fromOverride || toSenderId(tenant.sms_sender_name || tenant.name);
+  const text = input.fromOverride ? input.text : input.text + replyHint(tenant.sms_reply_number);
   const log = async (status: CompanySmsResult["status"], provider_response: string | null) => {
     try {
       await sb.from("sms_outbound").insert({
         tenant_id: input.tenantId, user_id: input.userId ?? null, application_id: input.applicationId ?? null,
-        to_number: to, sender, body: input.text, kind: input.kind, status, provider_response,
+        to_number: to, sender, body: text, kind: input.kind, status, provider_response,
       });
     } catch (e) { console.warn("[sms] log failed", e); }
   };
@@ -52,7 +56,7 @@ export async function sendCompanySms(sb: any, input: CompanySmsInput): Promise<C
         "Content-Type": "application/x-www-form-urlencoded",
         Accept: "application/json",
       },
-      body: buildTwilioBody(to, from, input.text),
+      body: buildTwilioBody(to, from, text),
     });
     const body = await res.text();
     await log(res.ok ? "sent" : "failed", `twilio ${res.status} ${body.slice(0, 400)}`);
