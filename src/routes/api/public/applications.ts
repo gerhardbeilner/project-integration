@@ -743,10 +743,14 @@ export const Route = createFileRoute("/api/public/applications")({
         // Mail-Modus: Konto sofort anlegen, Zugangsdaten auf der Danke-Seite + per Mail/SMS.
         let portal_access: { email: string; password: string; login_url: string } | null = null;
         const isMailMode = (landingPage as any)?.booking_mode === "email";
+        if (isMailMode && !(wasNewlyCreated && resolvedTenantId && !d.is_test && appId)) {
+          console.warn("[applications] portal_account_not_attempted", { requestId, wasNewlyCreated, tenant: !!resolvedTenantId, is_test: !!d.is_test, appId: !!appId });
+        }
         if (isMailMode && wasNewlyCreated && resolvedTenantId && !d.is_test && appId) {
           try {
             const { tenant: accTenant } = await loadMailTenant();
-            const portalBase = d.portal_url?.replace(/\/+$/, "") || portalBaseFromTenant(accTenant);
+            const portalBase = portalBaseFromDomain((landingPage as any)?.domain) || portalBaseFromTenant(accTenant) || d.portal_url?.replace(/\/+$/, "") || null;
+            if (!portalBase) console.warn("[applications] portal_account_no_portal_base", { requestId });
             if (portalBase) {
               const { createPortalAccountForApplication } = await import("@/lib/portal-account.server");
               const res = await createPortalAccountForApplication(supabaseAdmin, {
