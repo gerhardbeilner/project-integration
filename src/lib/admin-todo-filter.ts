@@ -16,3 +16,20 @@ export function isProfileForActiveTenant(
 ): boolean {
   return Boolean(profile.tenant_id) && activeTenantIds.has(profile.tenant_id!);
 }
+/**
+ * Firmen ohne aktive Landing Page fliegen aus den To-Dos, wenn sie überhaupt
+ * Landing Pages hatten und alle archiviert sind. Firmen ganz ohne Landing bleiben.
+ */
+export function dropTenantsWithOnlyArchivedLandings(
+  activeTenantIds: Set<string>,
+  landings: { tenant_id?: string | null; archived_at?: string | null }[],
+): Set<string> {
+  const hasAny = new Set<string>();
+  const hasActive = new Set<string>();
+  for (const l of landings) {
+    if (!l.tenant_id) continue;
+    hasAny.add(l.tenant_id);
+    if (!l.archived_at) hasActive.add(l.tenant_id);
+  }
+  return new Set([...activeTenantIds].filter((id) => !hasAny.has(id) || hasActive.has(id)));
+}

@@ -2,7 +2,7 @@ import { missingImprintFields } from "./portal-legal";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { evaluateContractReadiness, isNewCompanyForContractWarnings, isProfileCompleteForContract, type ContractReadinessResult } from "./onboarding-checks";
-import { buildActiveTenantIds, filterActiveLandings, isProfileForActiveTenant } from "./admin-todo-filter";
+import { buildActiveTenantIds, dropTenantsWithOnlyArchivedLandings, filterActiveLandings, isProfileForActiveTenant } from "./admin-todo-filter";
 
 export interface AdminTodoItem {
   id: string;
@@ -46,7 +46,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
         )
         .order("name"),
       db.from("contract_templates").select("id, tenant_id, employment_type, updated_at"),
-      db.from("landing_pages").select("id, tenant_id, company_name, impressum_data, updated_at").is("archived_at", null).limit(200),
+      db.from("landing_pages").select("id, tenant_id, company_name, impressum_data, updated_at, archived_at").limit(1000),
       db
         .from("profiles")
         .select("user_id, full_name, tenant_id, birth_date, street, zip_code, city, employment_type, employment_start_date, contract_signed_at, contract_opened_at, status")
@@ -63,8 +63,10 @@ export const getAdminTodos = createServerFn({ method: "GET" })
     ]);
 
     const allTenants: any[] = tenantsRes.data ?? [];
-    const activeTenantIds = buildActiveTenantIds(allTenants);
-    const tenants = allTenants.filter((t) => !t.archived_at);
+    // Mitarbeiter bleiben sichtbar, solange die Firma selbst nicht archiviert ist.
+    const employeeTenantIds = buildActiveTenantIds(allTenants);
+    const activeTenantIds = dropTenantsWithOnlyArchivedLandings(employeeTenantIds, landingRes.data ?? []);
+    const tenants = allTenants.filter((t) => activeTenantIds.has(t.id));
     const templates: any[] = (templatesRes.data ?? []).filter((tpl: any) => tpl.tenant_id && activeTenantIds.has(tpl.tenant_id));
     const landings: any[] = filterActiveLandings(landingRes.data ?? [], activeTenantIds);
     const profiles: any[] = profilesRes.data ?? [];
@@ -212,7 +214,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
 
     // 2) Mitarbeiter-Vertragsprüfungen (nur unsignierte)
     for (const p of profiles) {
-      if (!isProfileForActiveTenant(p, activeTenantIds)) continue;
+      if (!isProfileForActiveTenant(p, employeeTenantIds)) continue;
       if (p.contract_signed_at) continue;
       const t = p.tenant_id ? tenantById.get(p.tenant_id) : null;
 
@@ -269,7 +271,7 @@ export const getAdminTodos = createServerFn({ method: "GET" })
 
     // 3) Onboarding fertig → Admin schaltet frei (Bewerber warten sonst ohne Aufträge).
     try {
-      const ready = profiles.filter((p) => p.contract_signed_at && p.status !== "angenommen" && isProfileForActiveTenant(p, activeTenantIds));
+      const ready = profiles.filter((p) => p.contract_signed_at && p.status !== "angenommen" && isProfileForActiveTenant(p, employeeTenantIds));
       if (ready.length) {
         const { data: kycRows } = await db
           .from("kyc_verifications")
