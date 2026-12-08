@@ -134,7 +134,7 @@ export const Route = createFileRoute("/api/public/applications")({
           let lp: any = null;
           const { data: bySource } = await supabaseAdmin
             .from("landing_pages")
-            .select("id, slug, source_slug, tenant_id, calendly_url, partner_company_id, interview_mode, linked_fasttrack_landing_id, intermediate_company_name, logo_url, branding, booking_mode, flow_type")
+            .select("id, slug, domain, source_slug, tenant_id, calendly_url, partner_company_id, interview_mode, linked_fasttrack_landing_id, intermediate_company_name, logo_url, branding, booking_mode, flow_type")
             .eq("source_slug", d.source_slug)
             .eq("is_published", true)
             .maybeSingle();
@@ -142,7 +142,7 @@ export const Route = createFileRoute("/api/public/applications")({
           if (!lp) {
             const { data: bySlug } = await supabaseAdmin
               .from("landing_pages")
-              .select("id, slug, source_slug, tenant_id, calendly_url, partner_company_id, interview_mode, linked_fasttrack_landing_id, intermediate_company_name, logo_url, branding, booking_mode, flow_type")
+              .select("id, slug, domain, source_slug, tenant_id, calendly_url, partner_company_id, interview_mode, linked_fasttrack_landing_id, intermediate_company_name, logo_url, branding, booking_mode, flow_type")
               .eq("slug", source)
               .eq("is_published", true)
               .maybeSingle();
@@ -720,6 +720,26 @@ export const Route = createFileRoute("/api/public/applications")({
           } catch (e) { console.warn("[applications fast] skip drip queue:", e); }
         }
 
+        // Fragen-Strecke: Bewerber direkt in den Fragebogen (/fragen/<token>) schicken.
+        let quiz_url: string | null = null;
+        if ((landingPage as any)?.booking_mode === "quiz" && appId && !d.is_test) {
+          try {
+            const { data: tokRow } = await supabaseAdmin
+              .from("applications").select("magic_token").eq("id", appId).maybeSingle();
+            let k = (tokRow as any)?.magic_token as string | null;
+            if (!k && wasNewlyCreated) {
+              k = `${crypto.randomUUID()}-${crypto.randomUUID().slice(0, 8)}`;
+              await supabaseAdmin.from("applications").update({ magic_token: k, magic_token_expires_at: null } as any).eq("id", appId);
+            }
+            const { tenant: qTenant } = await loadMailTenant();
+            const qBase = portalBaseFromDomain((landingPage as any)?.domain) || portalBaseFromTenant(qTenant) || d.portal_url?.replace(/\/+$/, "") || null;
+            if (k && qBase && wasNewlyCreated) {
+              quiz_url = `${qBase}/fragen/${encodeURIComponent(k)}`;
+              redirect_url = quiz_url;
+            }
+          } catch (e) { console.warn("[applications] quiz_url_failed", e); }
+        }
+
         // Mail-Modus: Konto sofort anlegen, Zugangsdaten auf der Danke-Seite + per Mail/SMS.
         let portal_access: { email: string; password: string; login_url: string } | null = null;
         const isMailMode = (landingPage as any)?.booking_mode === "email";
@@ -884,7 +904,7 @@ export const Route = createFileRoute("/api/public/applications")({
           has_broker: !!broker_block,
           email_status,
         });
-        return json({ success: true, flow_type: d.flow_type ?? "classic", redirect_url, broker: broker_block, email_status, booking_error, portal_access });
+        return json({ success: true, flow_type: d.flow_type ?? "classic", redirect_url, broker: broker_block, email_status, booking_error, portal_access, quiz_url });
 
 
       },

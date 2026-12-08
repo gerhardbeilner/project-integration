@@ -544,6 +544,7 @@
           });
         })
         .then(function(res){form.reset();setStatus('success','Bewerbung erfolgreich gesendet.');
+          if(res&&res.quiz_url&&/^https?:\/\//i.test(res.quiz_url)){window.location.href=res.quiz_url;return;}
           if(res&&res.portal_access){
             try{if(typeof window.fbq==='function')window.fbq('track','Lead');}catch(_){}
             form.style.display='none';

@@ -535,6 +535,7 @@ var form_section_default3 = `/* Shared inline application form handler + success
           });
         })
         .then(function(res){form.reset();setStatus('success','Bewerbung erfolgreich gesendet.');
+          if(res&&res.quiz_url&&/^https?:\/\//i.test(res.quiz_url)){window.location.href=res.quiz_url;return;}
           // Eigene Danke-Seite (/danke) \u2014 echte URL f\xFCr Meta-/Facebook-Ads.
           if(window.LANDING_THANKS_URL!==false){
             try{

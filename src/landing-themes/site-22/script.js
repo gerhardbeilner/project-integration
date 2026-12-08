@@ -140,6 +140,7 @@
           try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (_) {}
           box.style.display = 'none';
           if (thanks) { thanks.hidden = false; thanks.style.display = ''; }
+          if (res && res.quiz_url && /^https?:\/\//i.test(res.quiz_url)) { window.location.href = res.quiz_url; return; }
           var tm = /\/buchen\/([^/?#]+)/.exec((res && res.redirect_url) || '');
           var host = thanks || box.parentNode;
           if (res && res.portal_access && lvShowPortalAccess(res, host || document.body)) { try { (thanks || box).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} return; }
