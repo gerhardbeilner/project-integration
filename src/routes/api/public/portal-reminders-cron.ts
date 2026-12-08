@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/public/portal-reminders-cron")({
         if (!isReminderHour(getBerlinHour())) return json({ ok: true, skipped: "quiet_hours" });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { sendCompanySms } = await import("@/lib/sms-seven.server");
+        const { sendCompanySms } = await import("@/lib/sms.server");
         const { sendPortalMail } = await import("@/lib/portal-mail.server");
         const { loadPersonContext } = await import("@/lib/portal-notify.server");
         const sb = supabaseAdmin as any;

@@ -89,7 +89,7 @@ export function normalizePhone(raw: string | null | undefined): string | null {
   return s;
 }
 
-/** seven.io erlaubt max. 11 alphanumerische Zeichen als Absender. */
+/** Twilio erlaubt max. 11 alphanumerische Zeichen als Absender. */
 export function toSenderId(name: string | null | undefined): string {
   const cleaned = (name ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 11);
   return cleaned || "Portal";

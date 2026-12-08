@@ -1,4 +1,4 @@
-import { sendCompanySms } from "./sms-seven.server";
+import { sendCompanySms } from "./sms.server";
 import { sendPortalMail } from "./portal-mail.server";
 
 export function portalBaseFromTenantRow(t: { primary_domain?: string | null; domain?: string | null } | null): string | null {

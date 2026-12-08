@@ -1,6 +1,6 @@
 /**
- * SMS-Versand über seven.io mit dem Firmennamen als Absender.
- * Schlüssel: SEVEN_API_KEY (Server-Umgebung). Jede SMS landet in sms_outbound.
+ * SMS-Versand über Twilio mit dem Firmennamen als Absender (alphanumerisch, max. 11 Zeichen).
+ * Zugang: TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN (Server-Umgebung), optional TWILIO_FROM. Jede SMS landet in sms_outbound.
  */
 import { normalizePhone, toSenderId } from "./portal-reminders";
 
@@ -39,24 +39,35 @@ export async function sendCompanySms(sb: any, input: CompanySmsInput): Promise<C
   };
   if (optout) { await log("skipped", "opted_out"); return { status: "skipped", reason: "opted_out" }; }
 
-  const apiKey = (process.env["SEVEN_API_KEY"] ?? "").trim();
-  if (!apiKey) { await log("skipped", "SEVEN_API_KEY missing"); return { status: "skipped", reason: "api_key_missing" }; }
+  const sid = (process.env["TWILIO_ACCOUNT_SID"] ?? "").trim();
+  const token = (process.env["TWILIO_AUTH_TOKEN"] ?? "").trim();
+  if (!sid || !token) { await log("skipped", "TWILIO credentials missing"); return { status: "skipped", reason: "api_key_missing" }; }
+  const from = sender || (process.env["TWILIO_FROM"] ?? "").trim();
 
   try {
-    const res = await fetch("https://gateway.seven.io/api/sms", {
+    const res = await fetch(buildTwilioUrl(sid), {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Api-Key": apiKey },
-      body: JSON.stringify({ to, from: sender, text: input.text }),
+      headers: {
+        Authorization: `Basic ${btoa(`${sid}:${token}`)}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body: buildTwilioBody(to, from, input.text),
     });
     const body = await res.text();
-    // seven.io antwortet mit success "100" bei Erfolg.
-    let ok = res.ok;
-    try { const j = JSON.parse(body); ok = ok && String(j?.success) === "100"; } catch { ok = ok && body.trim() === "100"; }
-    await log(ok ? "sent" : "failed", `${res.status} ${body.slice(0, 400)}`);
-    return ok ? { status: "sent" } : { status: "failed", reason: `seven_${res.status}` };
+    await log(res.ok ? "sent" : "failed", `twilio ${res.status} ${body.slice(0, 400)}`);
+    return res.ok ? { status: "sent" } : { status: "failed", reason: `twilio_${res.status}` };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     await log("failed", msg.slice(0, 400));
     return { status: "failed", reason: "network" };
   }
+}
+
+export function buildTwilioUrl(sid: string): string {
+  return `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`;
+}
+
+export function buildTwilioBody(to: string, from: string, text: string): string {
+  return new URLSearchParams({ To: to, From: from, Body: text }).toString();
 }

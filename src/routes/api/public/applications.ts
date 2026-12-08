@@ -846,7 +846,7 @@ export const Route = createFileRoute("/api/public/applications")({
         if (wasNewlyCreated && resolvedTenantId && !d.is_test) {
           const { tenant: msgTenant } = await loadMailTenant().catch(() => ({ tenant: null as any }));
           const company = String(msgTenant?.name ?? "Ihr Team");
-          const { sendCompanySms } = await import("@/lib/sms-seven.server");
+          const { sendCompanySms } = await import("@/lib/sms.server");
           if (portal_access) {
             try {
               const { sendPortalMail } = await import("@/lib/portal-mail.server");

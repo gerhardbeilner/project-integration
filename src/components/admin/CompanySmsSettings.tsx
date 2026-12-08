@@ -16,7 +16,7 @@ const KIND_LABEL: Record<string, string> = {
   activated: "Freischaltung",
 };
 
-/** SMS-Versand pro Firma (seven.io): an/aus, Absendername, letzte gesendete SMS. */
+/** SMS-Versand pro Firma (Twilio): an/aus, Absendername, letzte gesendete SMS. */
 export function CompanySmsSettings() {
   const [tenants, setTenants] = useState<TenantSms[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -51,7 +51,7 @@ export function CompanySmsSettings() {
     <Card className="p-4 space-y-4">
       <div>
         <h2 className="font-heading font-semibold text-foreground">SMS an Bewerber & Mitarbeiter</h2>
-        <p className="text-xs text-muted-foreground">Versand über seven.io. Absender ist immer der Firmenname (max. 11 Zeichen, nur Buchstaben und Ziffern).</p>
+        <p className="text-xs text-muted-foreground">Versand über Twilio. Absender ist immer der Firmenname (max. 11 Zeichen, nur Buchstaben und Ziffern).</p>
       </div>
       <div className="space-y-2">
         {tenants.map((t) => (
