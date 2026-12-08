@@ -40,7 +40,7 @@ im Repo.
 
 2. Auf dem Backup-Server:
    ```bash
-   git clone https://github.com/DianaKnodel1/complete-project-transfer.git /opt/apps/portal
+   git clone https://github.com/gerhardbeilner/project-integration.git /opt/apps/portal
    cd /opt/apps/portal
    bash scripts/setup-backup-server.sh
    ```
@@ -107,7 +107,7 @@ im Repo.
    brechen alle Sessions und der Mailversand.
 2. Repo klonen:
    ```bash
-   git clone https://github.com/DianaKnodel1/complete-project-transfer.git /opt/apps/portal
+   git clone https://github.com/gerhardbeilner/project-integration.git /opt/apps/portal
    ```
 3. Restore aus dem Archiv:
    ```bash
@@ -132,7 +132,7 @@ Nur Code aktualisieren, Datenbank unangetastet lassen:
 cd /opt/apps/portal && bash scripts/deploy.sh
 ```
 
-`deploy.sh` holt den Code aus `https://github.com/DianaKnodel1/complete-project-transfer.git`,
+`deploy.sh` holt den Code aus `https://github.com/gerhardbeilner/project-integration.git`,
 baut ihn, schaltet die neue Version scharf und startet den Dienst neu. Es werden
 ausschließlich neue Migrations-Dateien aus `supabase/manual-migrations` nachgezogen
 (`.deploy-migrations-applied` merkt welche); es gibt kein `DROP`, `TRUNCATE` oder
@@ -158,7 +158,7 @@ würden dabei überschrieben.
 ## Phase 3 — Neuen Portal-Server aufbauen
 
 ```bash
- git clone https://github.com/DianaKnodel1/complete-project-transfer.git /opt/apps/portal
+ git clone https://github.com/gerhardbeilner/project-integration.git /opt/apps/portal
 cd /opt/apps/portal
 bash scripts/setup-server2.sh
 ```

@@ -16,7 +16,7 @@
 # =============================================================================
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/DianaKnodel1/complete-project-transfer.git}"
+REPO_URL="${REPO_URL:-https://github.com/gerhardbeilner/project-integration.git}"
 PROJECT_DIR="${PROJECT_DIR:-/opt/apps/portal}"
 CRED_FILE="${GIT_CREDENTIALS_FILE:-$HOME/.git-credentials}"
 
