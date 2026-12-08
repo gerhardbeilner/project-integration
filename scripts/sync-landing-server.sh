@@ -200,4 +200,20 @@ else
   warn "window.PORTAL_API konnte nicht ermittelt werden (Domain ${CHECK_DOMAIN} liefert keine gültige Konfiguration)"
 fi
 
+# ── 5. Backend-Check: kann der Landing-Server die Seitendaten laden? ───────
+# Ohne SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY oder bei gesperrtem Backend zeigt
+# jede Landing "Die Seite ist gerade nicht erreichbar" (503).
+BACKEND_CHECK=$(ssh -o ConnectTimeout=10 -o BatchMode=yes "$REMOTE" "
+  set -a; [ -f $REMOTE_DIR/.env ] && . $REMOTE_DIR/.env; set +a
+  KEY=\${SUPABASE_PUBLISHABLE_KEY:-\${SUPABASE_ANON_KEY:-}}
+  if [ -z \"\${SUPABASE_URL:-}\" ] || [ -z \"\$KEY\" ]; then echo 'MISSING_ENV'; exit 0; fi
+  curl -s -o /dev/null -w '%{http_code}' -m 10 -H \"apikey: \$KEY\" \"\$SUPABASE_URL/rest/v1/\" || echo 'NO_CONNECTION'
+" || echo "SSH_FAILED")
+case "$BACKEND_CHECK" in
+  MISSING_ENV) warn "Landing-Server: SUPABASE_URL oder SUPABASE_PUBLISHABLE_KEY fehlt in $REMOTE_DIR/.env — alle Seiten zeigen 'nicht erreichbar'" ;;
+  NO_CONNECTION|000) warn "Landing-Server erreicht das Backend nicht (Firewall/Port-Guard?) — alle Seiten zeigen 'nicht erreichbar'" ;;
+  2*|401|404) ok "Landing-Server erreicht das Backend (HTTP $BACKEND_CHECK)" ;;
+  *) warn "Backend-Check vom Landing-Server: $BACKEND_CHECK" ;;
+esac
+
 ok "Landing-Server-Sync abgeschlossen ✅"

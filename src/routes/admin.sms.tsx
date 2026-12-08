@@ -18,6 +18,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { Plus, Phone, MessageSquare, Trash2, RefreshCw, UserPlus, UserMinus, Copy, CheckCircle2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CompanySmsSettings } from "@/components/admin/CompanySmsSettings";
+import { SmsConversations } from "@/components/admin/SmsConversations";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useServerFn } from "@tanstack/react-start";
 import { pollAnosimSms } from "@/lib/sms-poll.functions";
 import { testAnosimConnection } from "@/lib/sms-test.functions";
@@ -249,7 +251,19 @@ function AdminSmsPage() {
 
   return (
     <div className="p-5 space-y-4">
-      <CompanySmsSettings />
+      <div>
+        <h1 className="text-2xl font-heading font-bold text-foreground">SMS</h1>
+        <p className="text-sm text-muted-foreground">Nachrichten senden und empfangen, SIM-Nummern zuweisen und Firmen-Absender einstellen.</p>
+      </div>
+      <Tabs defaultValue="nachrichten">
+        <TabsList>
+          <TabsTrigger value="nachrichten">Nachrichten</TabsTrigger>
+          <TabsTrigger value="sim">SIM-Modul</TabsTrigger>
+          <TabsTrigger value="einstellungen">Einstellungen</TabsTrigger>
+        </TabsList>
+        <TabsContent value="nachrichten" className="pt-3"><SmsConversations /></TabsContent>
+        <TabsContent value="einstellungen" className="pt-3"><CompanySmsSettings /></TabsContent>
+        <TabsContent value="sim" className="pt-3 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-heading font-bold text-foreground">SIM-Modul</h1>
@@ -467,6 +481,8 @@ function AdminSmsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

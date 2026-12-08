@@ -302,7 +302,7 @@ const peerOf = (m: any) => String(m.peer_email || (m.direction === "in" ? m.from
 export const listMailThreads = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({
-    filter: z.enum(["all", "sent", "mail", "contact", "lead", "employee", "unread"]).default("all"),
+    filter: z.enum(["all", "sent", "mail", "contact", "lead", "employee", "unread", "received"]).default("all"),
     q: z.string().trim().max(120).default(""),
   }).parse(i ?? {}))
   .handler(async ({ data, context }) => {
@@ -323,7 +323,7 @@ export const listMailThreads = createServerFn({ method: "POST" })
       if (!peer) continue;
       let t = threads.get(peer);
       if (!t) {
-        t = { peer, last: m, unread: 0, kind: m.kind === "contact" ? "lead" : m.kind ?? "lead", contact: false, mail: false, site: null as string | null, application_id: m.application_id, profile_id: m.profile_id, tenant_id: m.tenant_id };
+        t = { peer, last: m, unread: 0, kind: m.kind === "contact" ? "lead" : m.kind ?? "lead", contact: false, mail: false, received: false, site: null as string | null, application_id: m.application_id, profile_id: m.profile_id, tenant_id: m.tenant_id };
         threads.set(peer, t);
       }
       // Kontaktanfrage = Website-Formular (kind "contact"; ältere Einträge am Betreff erkennbar).
@@ -332,6 +332,7 @@ export const listMailThreads = createServerFn({ method: "POST" })
         t.contact = true;
         t.site ||= /^Kontaktanfrage über (\S+)/.exec(String(m.subject ?? ""))?.[1] ?? null;
       } else t.mail = true;
+      if (m.direction === "in") t.received = true;
       if (m.direction === "in" && !m.handled) t.unread++;
       t.application_id ||= m.application_id; t.profile_id ||= m.profile_id; t.tenant_id ||= m.tenant_id;
       if (m.kind === "employee") t.kind = "employee";
@@ -348,7 +349,7 @@ export const listMailThreads = createServerFn({ method: "POST" })
     const q = data.q.toLowerCase();
     const allThreads = list.map((t) => ({
       peer: t.peer, kind: t.kind, unread: t.unread, tenant_id: t.tenant_id,
-      contact: t.contact as boolean, mail: t.mail as boolean, site: t.site as string | null,
+      contact: t.contact as boolean, mail: t.mail as boolean, received: t.received as boolean, site: t.site as string | null,
       application_id: t.application_id ?? null, profile_id: t.profile_id ?? null,
       name: (profBy.get(t.profile_id) as any)?.full_name ?? (appBy.get(t.application_id) as any)?.full_name ?? t.peer,
       status: (appBy.get(t.application_id) as any)?.lead_mail_status ?? null,
@@ -366,7 +367,8 @@ export const listMailThreads = createServerFn({ method: "POST" })
       return { threads: sent, unreadTotal };
     }
     const out = allThreads.filter((t) =>
-      (data.filter === "all" || (data.filter === "unread" ? t.unread > 0
+      (data.filter === "all" || (data.filter === "received" ? t.received
+        : data.filter === "unread" ? t.unread > 0
         : data.filter === "contact" ? t.contact
         : data.filter === "mail" ? t.mail
         : data.filter === "employee" ? t.kind === "employee" : t.kind === "lead"))

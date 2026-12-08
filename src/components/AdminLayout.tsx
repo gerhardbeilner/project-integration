@@ -27,6 +27,7 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "To-Do", url: "/admin/todo", icon: CheckSquare, badgeKey: "openTodos" },
       { title: "Bewerbungen", url: "/admin/bewerbungen", icon: Users, badgeKey: "newApplications" },
+      { title: "Fragen-Strecke", url: "/admin/fragen-strecke", icon: ClipboardList },
       { title: "Mitarbeiter", url: "/admin/mitarbeiter", icon: Users },
       { title: "Mitarbeiter-Termine", url: "/admin/appointments", icon: CalendarDays },
       { title: "Onboarding-FAQ", url: "/admin/faq", icon: ClipboardList },
@@ -47,7 +48,7 @@ const navGroups: NavGroup[] = [
       { title: "SMS", url: "/admin/sms", icon: Phone },
       { title: "Lead-Mailing", url: "/admin/lead-mailing", icon: Upload },
       { title: "Postfach", url: "/admin/postfach", icon: MessageCircle },
-      { title: "Automatische Mails", url: "/admin/automatische-mails", icon: ShieldCheck },
+      { title: "Automatische Nachrichten", url: "/admin/automatische-mails", icon: ShieldCheck },
       { title: "Anruf-Liste", url: "/admin/anrufe", icon: PhoneCall },
       { title: "WebID-Simulation", url: "/admin/webid-sim", icon: ShieldCheck },
     ],

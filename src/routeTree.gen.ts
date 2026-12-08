@@ -49,6 +49,7 @@ import { Route as AdminChatRouteImport } from './routes/admin.chat'
 import { Route as AdminChatFaqRouteImport } from './routes/admin.chat-faq'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminFaqRouteImport } from './routes/admin.faq'
+import { Route as AdminFragenStreckeRouteImport } from './routes/admin.fragen-strecke'
 import { Route as AdminInfrastructureRouteImport } from './routes/admin.infrastructure'
 import { Route as AdminKycRouteImport } from './routes/admin.kyc'
 import { Route as AdminLandingGeneratorRouteImport } from './routes/admin.landing-generator'
@@ -308,6 +309,11 @@ const AdminContractsRoute = AdminContractsRouteImport.update({
 const AdminFaqRoute = AdminFaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFragenStreckeRoute = AdminFragenStreckeRouteImport.update({
+  id: '/fragen-strecke',
+  path: '/fragen-strecke',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminInfrastructureRoute = AdminInfrastructureRouteImport.update({
@@ -672,6 +678,7 @@ export interface FileRoutesByFullPath {
   '/admin/chat-faq': typeof AdminChatFaqRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/faq': typeof AdminFaqRoute
+  '/admin/fragen-strecke': typeof AdminFragenStreckeRoute
   '/admin/infrastructure': typeof AdminInfrastructureRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/landing-generator': typeof AdminLandingGeneratorRoute
@@ -773,6 +780,7 @@ export interface FileRoutesByTo {
   '/admin/chat-faq': typeof AdminChatFaqRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/faq': typeof AdminFaqRoute
+  '/admin/fragen-strecke': typeof AdminFragenStreckeRoute
   '/admin/infrastructure': typeof AdminInfrastructureRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/landing-generator': typeof AdminLandingGeneratorRoute
@@ -877,6 +885,7 @@ export interface FileRoutesById {
   '/admin/chat-faq': typeof AdminChatFaqRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/faq': typeof AdminFaqRoute
+  '/admin/fragen-strecke': typeof AdminFragenStreckeRoute
   '/admin/infrastructure': typeof AdminInfrastructureRoute
   '/admin/kyc': typeof AdminKycRoute
   '/admin/landing-generator': typeof AdminLandingGeneratorRoute
@@ -981,6 +990,7 @@ export interface FileRouteTypes {
     | '/admin/chat-faq'
     | '/admin/contracts'
     | '/admin/faq'
+    | '/admin/fragen-strecke'
     | '/admin/infrastructure'
     | '/admin/kyc'
     | '/admin/landing-generator'
@@ -1082,6 +1092,7 @@ export interface FileRouteTypes {
     | '/admin/chat-faq'
     | '/admin/contracts'
     | '/admin/faq'
+    | '/admin/fragen-strecke'
     | '/admin/infrastructure'
     | '/admin/kyc'
     | '/admin/landing-generator'
@@ -1185,6 +1196,7 @@ export interface FileRouteTypes {
     | '/admin/chat-faq'
     | '/admin/contracts'
     | '/admin/faq'
+    | '/admin/fragen-strecke'
     | '/admin/infrastructure'
     | '/admin/kyc'
     | '/admin/landing-generator'
@@ -1579,6 +1591,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/admin/faq'
       preLoaderRoute: typeof AdminFaqRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fragen-strecke': {
+      id: '/admin/fragen-strecke'
+      path: '/fragen-strecke'
+      fullPath: '/admin/fragen-strecke'
+      preLoaderRoute: typeof AdminFragenStreckeRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/infrastructure': {
@@ -2088,6 +2107,7 @@ interface AdminRouteChildren {
   AdminChatFaqRoute: typeof AdminChatFaqRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminFaqRoute: typeof AdminFaqRoute
+  AdminFragenStreckeRoute: typeof AdminFragenStreckeRoute
   AdminInfrastructureRoute: typeof AdminInfrastructureRoute
   AdminKycRoute: typeof AdminKycRoute
   AdminLandingGeneratorRoute: typeof AdminLandingGeneratorRoute
@@ -2128,6 +2148,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminChatFaqRoute: AdminChatFaqRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminFaqRoute: AdminFaqRoute,
+  AdminFragenStreckeRoute: AdminFragenStreckeRoute,
   AdminInfrastructureRoute: AdminInfrastructureRoute,
   AdminKycRoute: AdminKycRoute,
   AdminLandingGeneratorRoute: AdminLandingGeneratorRoute,

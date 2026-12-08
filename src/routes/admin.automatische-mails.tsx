@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { AUTO_MAIL_KIND_LABELS, type AutoMailKind } from "@/lib/auto-mail-guard";
 import {
@@ -15,7 +15,10 @@ import {
   saveAutoMailSettings,
   saveQuizQuestion,
 } from "@/lib/quiz-and-auto-mails.functions";
-import { Trash2, Plus, Pause, Play } from "lucide-react";
+import { Trash2, Plus, Pause, Play, Eye, Mail, MessageSquare } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { reminderTexts, type PortalReminderKind } from "@/lib/portal-reminders";
 
 export const Route = createFileRoute("/admin/automatische-mails")({
   head: () => ({
@@ -31,7 +34,15 @@ export const Route = createFileRoute("/admin/automatische-mails")({
   component: AdminAutoMailsPage,
 });
 
+const PORTAL_REMINDERS: { kind: PortalReminderKind; label: string; when: string }[] = [
+  { kind: "not_logged_in_2h", label: "Noch nicht eingeloggt", when: "2 Std., 24 Std. und 3 Tage nach der Bewerbung" },
+  { kind: "onboarding_open_24h", label: "Vertrag / Ausweis offen", when: "24 Std. und 3 Tage nach dem ersten Login" },
+  { kind: "no_booking_after_activation_24h", label: "Freigeschaltet, aber noch kein Auftrag", when: "24 Std. und 3 Tage nach der Freischaltung" },
+  { kind: "inactive_7d", label: "Länger nicht aktiv", when: "7 Tage ohne Auftrag" },
+];
+
 export function AdminAutoMailsPage({ initialTab = "mails" }: { initialTab?: "mails" | "quiz" } = {}) {
+  const [preview, setPreview] = useState<PortalReminderKind | null>(null);
   const loadDashboard = useServerFn(getAutoMailDashboard);
   const saveSettings = useServerFn(saveAutoMailSettings);
   const loadQuestions = useServerFn(listQuizQuestions);
@@ -106,12 +117,12 @@ export function AdminAutoMailsPage({ initialTab = "mails" }: { initialTab?: "mai
     <div className="space-y-6 max-w-5xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">Automatische Mails & Fragen-Strecke</h1>
+            <h1 className="text-2xl font-bold">{initialTab === "quiz" ? "Fragen-Strecke" : "Automatische Nachrichten"}</h1>
             <p className="text-sm text-muted-foreground">
-              Jede Erinnerungsart einzeln steuern, Spam-Schutz prüfen und Fragen der Fragen-Strecke bearbeiten.
+              {initialTab === "quiz" ? "Fragen, die Bewerber in der Fragen-Strecke beantworten." : "Welche Mails und SMS automatisch rausgehen, wann, und wie sie aussehen."}
             </p>
           </div>
-          {settings && (
+          {settings && initialTab === "mails" && (
             <Button
               variant={settings.paused ? "default" : "destructive"}
               disabled={saving}
@@ -124,30 +135,52 @@ export function AdminAutoMailsPage({ initialTab = "mails" }: { initialTab?: "mai
         </div>
 
         <Tabs defaultValue={initialTab}>
-          <TabsList>
-            <TabsTrigger value="mails">Automatische Mails</TabsTrigger>
-            <TabsTrigger value="quiz">Fragen-Strecke ({questions.length})</TabsTrigger>
-          </TabsList>
 
           <TabsContent value="mails" className="space-y-6 pt-4">
+            <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+              <h2 className="font-semibold text-sm">Portal-Erinnerungen (Mail + SMS)</h2>
+              <p className="text-xs text-muted-foreground">Laufen automatisch, Erinnerungen nur zwischen 8 und 21 Uhr. Eingangsbestätigung und Freischaltungs-Nachricht gehen sofort raus.</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {PORTAL_REMINDERS.map((r) => (
+                  <div key={r.kind} className="rounded-lg border border-border p-3 space-y-2">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">{r.label}</p>
+                        <p className="text-xs text-muted-foreground">{r.when}</p>
+                      </div>
+                      <Badge className={settings?.paused ? "bg-muted text-muted-foreground" : "bg-emerald-600 text-white"}>{settings?.paused ? "Pausiert" : "Aktiv"}</Badge>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Mail className="h-3.5 w-3.5" /> Mail <MessageSquare className="h-3.5 w-3.5 ml-2" /> SMS
+                      <Button size="sm" variant="outline" className="ml-auto h-7" onClick={() => setPreview(r.kind)}><Eye className="h-3.5 w-3.5 mr-1" />Vorlage ansehen</Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {settings && (
-              <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-                <h2 className="font-semibold text-sm">Erinnerungsarten (einzeln an/aus)</h2>
-                <div className="divide-y divide-border">
+              <details className="rounded-xl border border-border bg-card p-5">
+                <summary className="cursor-pointer font-semibold text-sm">Calendly-Erinnerungen (derzeit nicht genutzt)</summary>
+                <div className="divide-y divide-border mt-3">
                   {kinds.map((k) => {
                     const on = !!settings.enabled_kinds?.[k];
                     return (
-                      <div key={k} className="flex items-center justify-between py-2.5">
+                      <div key={k} className="flex items-center justify-between gap-3 py-2.5">
                         <span className="text-sm">{AUTO_MAIL_KIND_LABELS[k]}</span>
-                        <Switch
-                          checked={on}
-                          onCheckedChange={(checked) =>
-                            handleSaveSettings({
-                              ...settings,
-                              enabled_kinds: { ...(settings.enabled_kinds ?? {}), [k]: checked },
-                            })
-                          }
-                        />
+                        <span className="flex items-center gap-2 shrink-0">
+                          <Badge className={on ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"}>{on ? "Aktiv" : "Aus"}</Badge>
+                          <Switch
+                            checked={on}
+                            aria-label={AUTO_MAIL_KIND_LABELS[k]}
+                            onCheckedChange={(checked) =>
+                              handleSaveSettings({
+                                ...settings,
+                                enabled_kinds: { ...(settings.enabled_kinds ?? {}), [k]: checked },
+                              })
+                            }
+                          />
+                        </span>
                       </div>
                     );
                   })}
@@ -157,8 +190,30 @@ export function AdminAutoMailsPage({ initialTab = "mails" }: { initialTab?: "mai
                   <div>Max. {settings.max_per_person_per_day}/Person/Tag, max. {settings.max_per_kind}/Art</div>
                   <div>Auto-Stopp ab {settings.max_bounce_rate_pct} % Bounce-Rate</div>
                 </div>
-              </div>
+              </details>
             )}
+
+            <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}>
+              <DialogContent className="max-w-lg">
+                <DialogHeader><DialogTitle>Vorlage</DialogTitle></DialogHeader>
+                {preview && (() => {
+                  const t = reminderTexts(preview, { company: "Ihre Firma", loginUrl: "https://portal…/login", firstName: "Max" });
+                  return (
+                    <div className="space-y-4 text-sm">
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-muted-foreground">E-MAIL · Betreff: {t.subject}</p>
+                        <p className="whitespace-pre-line rounded-lg bg-muted p-3">{t.mail}</p>
+                        <p className="text-xs text-muted-foreground">Knopf: „{t.button}“</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-muted-foreground">SMS</p>
+                        <p className="rounded-lg bg-muted p-3">{t.sms}</p>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </DialogContent>
+            </Dialog>
 
             <div className="rounded-xl border border-border bg-card p-5 space-y-3">
               <h2 className="font-semibold text-sm">Verlauf (geplant, gesendet, übersprungen)</h2>

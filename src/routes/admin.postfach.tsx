@@ -44,10 +44,9 @@ export const Route = createFileRoute("/admin/postfach")({
   component: PostfachPage,
 });
 
-type Filter = "all" | "sent" | "mail" | "contact" | "lead" | "employee" | "unread";
+type Filter = "all" | "sent" | "received";
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "Alle" }, { id: "sent", label: "Gesendet" }, { id: "mail", label: "E-Mails" }, { id: "contact", label: "Kontaktanfragen" },
-  { id: "lead", label: "Leads" }, { id: "employee", label: "Mitarbeiter" }, { id: "unread", label: "Ungelesen" },
+  { id: "all", label: "Alle" }, { id: "sent", label: "Gesendet" }, { id: "received", label: "Empfangen" },
 ];
 function ago(iso: string) {
   const d = (Date.now() - new Date(iso).getTime()) / 60000;
@@ -235,7 +234,7 @@ function PostfachPage() {
         <div className="flex flex-wrap gap-1 rounded-full bg-muted p-1">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFilter(f.id)} className={`${filter === f.id ? "glass-tab glass-tab-active" : "glass-tab"} min-h-8 px-3 gap-1.5 inline-flex items-center`}>
-              <span>{f.label}</span>{f.id === "unread" && unreadTotal > 0 && <Badge className="h-5 px-1.5">{unreadTotal}</Badge>}
+              <span>{f.label}</span>{f.id === "received" && unreadTotal > 0 && <Badge className="h-5 px-1.5">{unreadTotal}</Badge>}
             </button>
           ))}
         </div>
