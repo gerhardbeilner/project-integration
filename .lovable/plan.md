@@ -9,11 +9,11 @@ Schritte:
 - Die Statusspalte „live“ in der Landing-Liste prüft künftig, ob die Seite wirklich Inhalt zeigt, nicht nur, ob der Server antwortet.
 
 ## 2. To-Do-Seite
-Empfehlung: nicht löschen, aber stark verkürzen.
-- Nur noch Punkte, die wirklich etwas blockieren (rot), gruppiert pro Firma: eine Zeile pro Firma mit „3 offene Punkte“, aufklappbar.
-- Hinweise (Logo, Foto, eigener Absender) standardmäßig ausgeblendet, per Schalter „Hinweise anzeigen“.
-- Archivierte Firmen erscheinen nicht.
-- Menüpunkt rutscht von ganz oben nach unten unter „Einstellungen“.
+Eine abarbeitbare Liste pro Firma:
+- Links die Firmen mit Anzahl offener Punkte (die mit blockierenden Punkten zuerst), archivierte Firmen ausgeblendet.
+- Rechts die To-Do-Liste der gewählten Firma als Checkliste: rot = blockiert etwas, grau = Hinweis. Jeder Punkt hat „Beheben“ und verschwindet automatisch, sobald er erledigt ist.
+- Fortschrittsbalken pro Firma (z. B. 4 von 7 erledigt).
+- Hinweise lassen sich pro Firma ausblenden.
 
 ## 3. Postfach
 - Oben nur noch drei Reiter: Alle / Gesendet / Empfangen. „E-Mails, Kontaktanfragen, Leads, Mitarbeiter, Ungelesen“ fallen weg (Ungelesen bleibt als Punkt an der Nachricht sichtbar).
@@ -33,13 +33,12 @@ Neuer Aufbau der SMS-Seite mit drei Reitern:
 - Die Calendly-Erinnerungen (kein Termin, vor Interview) stehen in einem eingeklappten Bereich „Calendly (derzeit nicht genutzt)“.
 - Der Verlauf bleibt unten.
 
-## 6. Neue Server: meine Einschätzung (kein Bau in diesem Schritt)
-Mit 50 Credits ist das machbar, weil die Einrichtung über fertige Skripte läuft, die du auf den Servern ausführst; ich muss dafür kaum Code schreiben. Aufwand für mich: Befehle zusammenstellen und Fehler auswerten.
-Wichtig: Die Daten (Konten, Bewerber, Chats) müssen vom alten Backend umgezogen werden, das ist der riskante Teil. Empfehlung: erst Punkt 1 reparieren und die Änderungen hier testen, danach in einem eigenen Schritt umziehen. Der 4. Server eignet sich als Backup-Server (ist in der Planung ohnehin vorgesehen und darf nie von den anderen erreichbar sein).
+## 6. Neue Server (später, nicht in diesem Schritt)
+Erst wird das bestehende System repariert. Danach werden die gekauften Server komplett neu und leer aufgesetzt (bisherige Einrichtung wird verworfen, Server werden zurückgesetzt). Die alten Daten bleiben auf dem alten Server. Das läuft über die vorhandenen Einrichtungsskripte, ist mit den verbleibenden Credits machbar. Der 4. Server wird Backup-Server.
 
 ## Technische Details
 - Landing-Fehler: `landing-server/server.js` `sendUnavailable(degraded=true)` → `loadLandingState` findet kein `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY` oder der Abruf scheitert. Prüfen: `journalctl -u landing* -n 50`, Env-Datei des Dienstes, `curl` auf `$SUPABASE_URL/rest/v1/` vom Landing-Server (Port-Guard erlaubt evtl. nur die Portal-IP auf 8000/8443). `scripts/sync-landing-server.sh` um Env-Übergabe und Smoke-Test erweitern.
-- To-Do: `src/routes/admin.todo.tsx` Gruppierung pro Tenant, Filter `severity`, archivierte ausschließen; Sidebar-Reihenfolge in AdminLayout.
+- To-Do: `src/routes/admin.todo.tsx` als Zwei-Spalten-Ansicht (Firmenliste + Checkliste), Sortierung nach blockierenden Punkten, archivierte ausschließen.
 - Postfach: `src/routes/admin.postfach.tsx` Reiter auf all/sent/received; Löschen der Standard-Fächer erlauben (Schutz-Flag entfernen), Zuordnungen per Kaskade/Update löschen, Nachrichten unberührt.
 - SMS: `src/routes/admin.sms.tsx` in Tabs aufteilen; neue Komponente Gesprächsansicht aus `sms_outbound` + `sms_inbound`, gruppiert per `phoneTail`; Senden über neue Server-Funktion mit Admin-Check, Absender wie bisher; `CompanySmsSettings` als Tabelle.
 - Automatische Mails: Fragen-Strecke in eigene Route `admin.fragen-strecke.tsx`; Vorlagen-Vorschau aus den vorhandenen Texten in `src/lib/portal-reminders.ts`/Mail-Templates, keine Logikänderung.
