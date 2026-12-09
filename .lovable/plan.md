@@ -3,18 +3,17 @@
 ## Ziel
 Bewerbung → sofort Konto und Zugangsdaten (Seite, Mail, SMS) → Portal → Vertrag → Ausweis → Freischaltung durch dich → erster Auftrag.
 
-## 1. Erster Auftrag nach der Freischaltung
-- Keine automatische Zuweisung.
-- Stattdessen bekommt jeder neu freigeschaltete Mitarbeiter einen markierten „Startauftrag“ als Empfehlung ganz oben, den er mit einem Klick bucht.
-- Die Willkommens-Mail und -SMS verlinken direkt auf diesen Auftrag.
-- Bucht er nicht innerhalb von 24 h, erhält er eine Erinnerung (8–21 Uhr).
-- Pro Firma legst du einmal fest, welcher Auftrag der Startauftrag ist.
+## 1. Zwei getrennte Nachrichten und der erste Auftrag
+- Willkommens-Mail und -SMS (direkt nach der Bewerbung): enthalten die Zugangsdaten und den Link zum Portal. Dort folgen Vertrag und Ausweis. Hier gibt es noch keinen Auftrag.
+- Freischaltungs-Mail und -SMS (erst wenn du ihn freischaltest): „Du bist freigeschaltet“ mit Link direkt zum Startauftrag.
+- Der Startauftrag ist kein automatisch zugewiesener Auftrag. Er steht nach der Freischaltung ganz oben und lässt sich mit einem Klick buchen. Pro Firma legst du fest, welcher Auftrag das ist.
+- Hat er 24 h nach der Freischaltung nichts gebucht, bekommt er eine Erinnerung (zwischen 8 und 21 Uhr).
 
 ## 2. Bewerbungen: neue Reiter
 - Alle
 - Portal noch nicht betreten: Konto ist angelegt, aber kein erster Login erfasst.
 - Onboarding offen: eingeloggt, Vertrag oder Ausweis fehlt.
-- Bereit zur Freischaltung: Vertrag und Ausweis sind da, deine Freischaltung fehlt.
+- Bereit zur Freischaltung: Der Mitarbeiter hat Vertrag und Ausweis eingereicht und wartet nur noch auf deine manuelle Freigabe. Das ist deine Arbeitsliste.
 - Freigeschaltet
 - Die Reiter Termin und Interview entfallen. Alte Einträge behalten ihre Daten und werden nach dem tatsächlichen Stand einsortiert. Die alte Termin- oder Interview-Angabe steht nur noch als Hinweis in der Detailansicht.
 
