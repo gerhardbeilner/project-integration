@@ -29,6 +29,7 @@ import { Route as EmployeeContractRouteImport } from './routes/_employee/contrac
 import { Route as EmployeeDashboardRouteImport } from './routes/_employee/dashboard'
 import { Route as EmployeeDocumentsRouteImport } from './routes/_employee/documents'
 import { Route as EmployeeEarningsRouteImport } from './routes/_employee/earnings'
+import { Route as EmployeeFaqRouteImport } from './routes/_employee/faq'
 import { Route as EmployeeNotificationsRouteImport } from './routes/_employee/notifications'
 import { Route as EmployeeOnboardingRouteImport } from './routes/_employee/onboarding'
 import { Route as EmployeePersonalDataRouteImport } from './routes/_employee/personal-data'
@@ -209,6 +210,11 @@ const EmployeeDocumentsRoute = EmployeeDocumentsRouteImport.update({
 const EmployeeEarningsRoute = EmployeeEarningsRouteImport.update({
   id: '/earnings',
   path: '/earnings',
+  getParentRoute: () => EmployeeRoute,
+} as any)
+const EmployeeFaqRoute = EmployeeFaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => EmployeeRoute,
 } as any)
 const EmployeeNotificationsRoute = EmployeeNotificationsRouteImport.update({
@@ -659,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof EmployeeDashboardRoute
   '/documents': typeof EmployeeDocumentsRoute
   '/earnings': typeof EmployeeEarningsRoute
+  '/faq': typeof EmployeeFaqRoute
   '/notifications': typeof EmployeeNotificationsRoute
   '/onboarding': typeof EmployeeOnboardingRoute
   '/personal-data': typeof EmployeePersonalDataRoute
@@ -761,6 +768,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof EmployeeDashboardRoute
   '/documents': typeof EmployeeDocumentsRoute
   '/earnings': typeof EmployeeEarningsRoute
+  '/faq': typeof EmployeeFaqRoute
   '/notifications': typeof EmployeeNotificationsRoute
   '/onboarding': typeof EmployeeOnboardingRoute
   '/personal-data': typeof EmployeePersonalDataRoute
@@ -866,6 +874,7 @@ export interface FileRoutesById {
   '/_employee/dashboard': typeof EmployeeDashboardRoute
   '/_employee/documents': typeof EmployeeDocumentsRoute
   '/_employee/earnings': typeof EmployeeEarningsRoute
+  '/_employee/faq': typeof EmployeeFaqRoute
   '/_employee/notifications': typeof EmployeeNotificationsRoute
   '/_employee/onboarding': typeof EmployeeOnboardingRoute
   '/_employee/personal-data': typeof EmployeePersonalDataRoute
@@ -971,6 +980,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/documents'
     | '/earnings'
+    | '/faq'
     | '/notifications'
     | '/onboarding'
     | '/personal-data'
@@ -1073,6 +1083,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/documents'
     | '/earnings'
+    | '/faq'
     | '/notifications'
     | '/onboarding'
     | '/personal-data'
@@ -1177,6 +1188,7 @@ export interface FileRouteTypes {
     | '/_employee/dashboard'
     | '/_employee/documents'
     | '/_employee/earnings'
+    | '/_employee/faq'
     | '/_employee/notifications'
     | '/_employee/onboarding'
     | '/_employee/personal-data'
@@ -1451,6 +1463,13 @@ declare module '@tanstack/react-router' {
       path: '/earnings'
       fullPath: '/earnings'
       preLoaderRoute: typeof EmployeeEarningsRouteImport
+      parentRoute: typeof EmployeeRoute
+    }
+    '/_employee/faq': {
+      id: '/_employee/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof EmployeeFaqRouteImport
       parentRoute: typeof EmployeeRoute
     }
     '/_employee/notifications': {
@@ -2050,6 +2069,7 @@ interface EmployeeRouteChildren {
   EmployeeDashboardRoute: typeof EmployeeDashboardRoute
   EmployeeDocumentsRoute: typeof EmployeeDocumentsRoute
   EmployeeEarningsRoute: typeof EmployeeEarningsRoute
+  EmployeeFaqRoute: typeof EmployeeFaqRoute
   EmployeeNotificationsRoute: typeof EmployeeNotificationsRoute
   EmployeeOnboardingRoute: typeof EmployeeOnboardingRoute
   EmployeePersonalDataRoute: typeof EmployeePersonalDataRoute
@@ -2068,6 +2088,7 @@ const EmployeeRouteChildren: EmployeeRouteChildren = {
   EmployeeDashboardRoute: EmployeeDashboardRoute,
   EmployeeDocumentsRoute: EmployeeDocumentsRoute,
   EmployeeEarningsRoute: EmployeeEarningsRoute,
+  EmployeeFaqRoute: EmployeeFaqRoute,
   EmployeeNotificationsRoute: EmployeeNotificationsRoute,
   EmployeeOnboardingRoute: EmployeeOnboardingRoute,
   EmployeePersonalDataRoute: EmployeePersonalDataRoute,

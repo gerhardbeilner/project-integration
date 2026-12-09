@@ -15,6 +15,7 @@ type NavItem = {
   icon: typeof LayoutGrid;
   end?: boolean;
   badgeKey?: BadgeKey;
+  callerOnly?: boolean;
 };
 type NavGroup = { label: string; items: NavItem[] };
 
@@ -25,9 +26,7 @@ const navGroups: NavGroup[] = [
   {
     label: "Personen",
     items: [
-      { title: "To-Do", url: "/admin/todo", icon: CheckSquare, badgeKey: "openTodos" },
       { title: "Bewerbungen", url: "/admin/bewerbungen", icon: Users, badgeKey: "newApplications" },
-      { title: "Fragen-Strecke", url: "/admin/fragen-strecke", icon: ClipboardList },
       { title: "Mitarbeiter", url: "/admin/mitarbeiter", icon: Users },
       { title: "Mitarbeiter-Termine", url: "/admin/appointments", icon: CalendarDays },
       { title: "Onboarding-FAQ", url: "/admin/faq", icon: ClipboardList },
@@ -49,7 +48,7 @@ const navGroups: NavGroup[] = [
       { title: "Lead-Mailing", url: "/admin/lead-mailing", icon: Upload },
       { title: "Postfach", url: "/admin/postfach", icon: MessageCircle },
       { title: "Automatische Nachrichten", url: "/admin/automatische-mails", icon: ShieldCheck },
-      { title: "Anruf-Liste", url: "/admin/anrufe", icon: PhoneCall },
+      { title: "Anruf-Liste", url: "/admin/anrufe", icon: PhoneCall, callerOnly: true },
       { title: "WebID-Simulation", url: "/admin/webid-sim", icon: ShieldCheck },
     ],
   },
@@ -106,7 +105,7 @@ export default function AdminLayout() {
     { items: [{ ...dashboardItem }] },
     ...navGroups.map((g): GlassNavGroup => ({
       label: g.label,
-      items: g.items.map((i) => ({ ...i, badge: i.badgeKey ? badges[i.badgeKey] : 0 })),
+      items: g.items.filter((i) => !i.callerOnly).map((i) => ({ ...i, badge: i.badgeKey ? badges[i.badgeKey] : 0 })),
     })),
   ];
 

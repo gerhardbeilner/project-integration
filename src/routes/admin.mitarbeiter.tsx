@@ -258,7 +258,7 @@ function AdminMitarbeiterPage() {
 
   const TABS: { key: typeof tab; label: string; emoji: string }[] = [
     { key: "alle", label: "Alle", emoji: "👥" },
-    { key: "wartet", label: "Wartet auf Prüfung", emoji: "🟡" },
+    { key: "wartet", label: "Bereit zur Freischaltung", emoji: "🟡" },
     { key: "aktiv", label: "Aktiv", emoji: "✅" },
     { key: "abgelehnt", label: "Abgelehnt", emoji: "❌" },
   ];

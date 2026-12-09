@@ -30,7 +30,7 @@ import type { EmployeeStatus } from "@/lib/status";
 import { hasFullAccess } from "@/lib/employee-utils";
 import { isLocalOrPreview } from "@/lib/domain-utils";
 
-const ALWAYS_ALLOWED_PATHS = ["/dashboard", "/complete-profile", "/verification", "/contract", "/onboarding", "/chat", "/personal-data", "/payroll-data", "/settings", "/documents"];
+const ALWAYS_ALLOWED_PATHS = ["/dashboard", "/complete-profile", "/verification", "/contract", "/onboarding", "/chat", "/personal-data", "/payroll-data", "/settings", "/documents", "/faq"];
 
 // Mitbewerber-Navigation (1:1) – mit farbigen Icons
 type NavItem = {
@@ -82,6 +82,7 @@ function buildNavItems(opts: {
   }
 
   items.push(
+    { title: "Häufige Fragen", url: "/faq", icon: ClipboardList, requiresActive: false },
     { title: "Upload Center", url: "/documents", icon: UploadCloud, requiresActive: false },
     { title: "Einstellungen", url: "/settings", icon: Settings, requiresActive: false },
   );
@@ -207,7 +208,7 @@ export default function EmployeeLayout() {
             : null;
     if (!target) return;
     const p = location.pathname;
-    if (p.startsWith(target) || p.startsWith("/chat")) return;
+    if (p.startsWith(target) || p.startsWith("/chat") || p.startsWith("/faq")) return;
     navigate(target);
   }, [location.pathname, statusLoading, user, checkedPath, profileComplete, contractPending, kycOpen, onboardingDone, navigate]);
 

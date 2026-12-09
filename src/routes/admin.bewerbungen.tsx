@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { contactRowsToCsv, downloadCsv, splitName, dateStamp, slugifyLabel } from "@/lib/csv-export";
 
+import { funnelStage, type FunnelStage } from "@/lib/applicant-funnel";
 import { TableSkeleton, PageHeaderSkeleton } from "@/components/SkeletonLoaders";
 import { StageTimeline, type Stage } from "@/components/StageTimeline";
 import { deleteOrphanApplications, deleteApplication, bulkDeleteApplications } from "@/lib/admin-delete.functions";
@@ -170,8 +171,7 @@ function phaseToStages(p: Phase): Stage[] {
 
 const searchSchema = z.object({
   tab: z.enum([
-    "alle", "eingegangen", "termin", "interview", "no_show", "abgesagt",
-    "zusage", "abgelehnt", "onboarded",
+    "alle", "kein_konto", "nicht_betreten", "onboarding_offen", "bereit", "freigeschaltet", "abgelehnt",
   ]).optional().catch("alle"),
 });
 
@@ -193,7 +193,7 @@ export const Route = createFileRoute("/admin/bewerbungen")({
 
 function AdminBewerbungenPage() {
   const markers = useContactMarkers();
-  const { applications, profiles, allBookings, interviewAppointments, loadingApplications: loading, loadData } = useAdminData();
+  const { applications, profiles, kycList, allBookings, interviewAppointments, loadingApplications: loading, loadData } = useAdminData();
   const search = useSearch({ from: "/admin/bewerbungen" });
   const navigate = useNavigate();
   const tab = (search as any).tab ?? "alle";
@@ -222,6 +222,12 @@ function AdminBewerbungenPage() {
       setTenants((data ?? []) as Array<{ id: string; name: string }>);
     });
   }, []);
+
+  const kycByUid = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const k of (kycList ?? []) as any[]) if (k.user_id && !m.has(k.user_id)) m.set(k.user_id, String(k.status ?? ""));
+    return m;
+  }, [kycList]);
 
   const profileByKey = useMemo(() => {
     const byUid = new Map<string, any>();
@@ -319,6 +325,14 @@ function AdminBewerbungenPage() {
       const bk = bookingByApp.get(a.id) ?? null;
       const sched = bk?.date ?? (a.scheduled_at ? new Date(a.scheduled_at) : null);
       const { phase } = computePhase(a, sched, prof, bk?.status ?? null);
+      const stage = funnelStage({
+        hasProfile: !!p,
+        profileStatus: p?.status ?? null,
+        lastSeenAt: p?.last_seen_at ?? null,
+        contractSigned: !!p?.contract_signed_at,
+        kycStatus: (p?.user_id && kycByUid.get(p.user_id)) || null,
+        applicationRejected: a.status === "abgelehnt",
+      });
 
       return {
         id: a.id,
@@ -332,6 +346,7 @@ function AdminBewerbungenPage() {
         zip: a.postal_code ?? null,
         city: a.city ?? null,
         phase,
+        stage,
         tenantId: a.tenant_id ?? null,
         archived: a.is_archived === true,
         lastActivity: a.created_at,
@@ -341,27 +356,22 @@ function AdminBewerbungenPage() {
       };
 
     }).sort((a, b) => (b.lastActivity || "").localeCompare(a.lastActivity || ""));
-  }, [applications, bookingByApp, landingById, profileByKey]);
+  }, [applications, bookingByApp, landingById, profileByKey, kycByUid]);
 
   // Chips folgen dem echten Weg des Bewerbers — so ist sofort sichtbar,
   // an welcher Stelle Leute verloren gehen.
-  const GROUPS: { key: string; label: string; emoji: string; phases: Phase[] }[] = [
-    { key: "alle",        label: "Alle",              emoji: "👥", phases: [] },
-    { key: "eingegangen", label: "Eingegangen",       emoji: "📥", phases: ["termin_offen"] },
-    { key: "termin",      label: "Termin gebucht",    emoji: "⏰", phases: ["termin_gebucht"] },
-    { key: "interview",   label: "Interview",         emoji: "🎙", phases: ["interview_laeuft", "auswertung_fehler"] },
-    { key: "no_show",     label: "Nicht erschienen",  emoji: "⚠️", phases: ["no_show"] },
-    { key: "abgesagt",    label: "Abgesagt",          emoji: "🚫", phases: ["abgesagt"] },
-    // Zusage ohne Portal-Konto (wer registriert ist, steht unter "Onboarded").
-    { key: "zusage",      label: "Zusage – noch nicht registriert", emoji: "✅", phases: ["angenommen"] },
-    { key: "abgelehnt",   label: "Abgelehnt",         emoji: "❌", phases: ["abgelehnt"] },
-    { key: "onboarded",   label: "Onboarded",         emoji: "🚀", phases: ["registriert", "onboarding_komplett", "mitarbeiter_aktiv"] },
+  // Neuer Weg: Reiter nur aus erfassten Ereignissen (Login, Vertrag, Ausweis, Freischaltung).
+  // Alte Termin-/Interview-Stände bleiben als Phase in der Zeile sichtbar (Historie).
+  const GROUPS: { key: string; label: string; emoji: string }[] = [
+    { key: "alle",             label: "Alle",                       emoji: "👥" },
+    { key: "kein_konto",       label: "Noch kein Konto",            emoji: "📥" },
+    { key: "nicht_betreten",   label: "Portal noch nicht betreten", emoji: "🚪" },
+    { key: "onboarding_offen", label: "Onboarding offen",           emoji: "📝" },
+    { key: "bereit",           label: "Bereit zur Freischaltung",   emoji: "🟡" },
+    { key: "freigeschaltet",   label: "Freigeschaltet",             emoji: "🚀" },
+    { key: "abgelehnt",        label: "Abgelehnt",                  emoji: "❌" },
   ];
-  const groupOf = (p: Phase): string => GROUPS.find(g => g.phases.includes(p))?.key ?? "alle";
-  const matchesGroup = (r: { phase: Phase; hasProfile: boolean }, key: string): boolean => {
-    if (key === "alle") return true;
-    return groupOf(r.phase) === key;
-  };
+  const matchesGroup = (r: { stage: FunnelStage }, key: string): boolean => key === "alle" || r.stage === key;
 
   // Grundmenge: Mandanten-Auswahl und Archiv-Schalter gelten für Chips UND Liste,
   // damit Zähler und Tabelle nie auseinanderlaufen.

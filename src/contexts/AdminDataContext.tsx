@@ -25,6 +25,7 @@ export interface ProfileRow {
   /** Gesperrt: kein Login, keine Zuweisungen, rote Kennzeichnung. */
   is_blocked?: boolean | null;
   blocked_at?: string | null;
+  last_seen_at?: string | null;
   application_id?: string | null; email?: string | null; phone?: string | null; first_name?: string | null; last_name?: string | null; street?: string | null;
   zip_code?: string | null; city?: string | null; birth_place?: string | null; nationality?: string | null; previous_address?: string | null;
   id_front_url?: string | null; id_back_url?: string | null; contract_pdf_url?: string | null; signature_url?: string | null;
@@ -83,7 +84,7 @@ interface AdminDataContextType {
 const AdminDataContext = createContext<AdminDataContextType | null>(null);
 
 const APPLICATION_OVERVIEW_COLUMNS = "id, full_name, first_name, last_name, email, phone, status, created_at, tenant_id, address, postal_code, city, birth_date, birth_place, nationality, user_id, source_slug, source_landing_id, target_landing_id, flow_type, booking_status, scheduled_at, interview_started_at, interview_completed_at, interview_recommendation, invite_mail_status, invite_mail_error, invite_mail_at";
-const PROFILE_OVERVIEW_COLUMNS = "id, user_id, full_name, application_id, phone, status, address, street, zip_code, city, birth_date, birth_place, nationality, living_since, previous_address, created_at, contract_signed_at, signature_url, onboarding_status, admin_notes, social_security_number, tax_number, iban, health_insurance, family_status, employment_type, employment_start_date, tenant_id, team_leader_id, is_blocked, blocked_at";
+const PROFILE_OVERVIEW_COLUMNS = "id, user_id, full_name, application_id, phone, status, address, street, zip_code, city, birth_date, birth_place, nationality, living_since, previous_address, created_at, contract_signed_at, signature_url, onboarding_status, admin_notes, social_security_number, tax_number, iban, health_insurance, family_status, employment_type, employment_start_date, tenant_id, team_leader_id, last_seen_at, is_blocked, blocked_at";
 const KYC_OVERVIEW_COLUMNS = "id, user_id, status, id_front_url, id_back_url, selfie_url, rejection_reason, risk_flag, reviewed_at, created_at";
 const TEMPLATE_OVERVIEW_COLUMNS = "id, title, description, instructions, compensation, is_active, is_published, image_url, created_at, assignment_mode";
 const ASSIGNMENT_OVERVIEW_COLUMNS = "id, task_template_id, user_id, status, admin_comment, created_at, sms_channel_id, release_at, individual_instructions, individual_phone, individual_hint, post_ident_pdf_url, post_ident_pdf_name";
@@ -175,10 +176,10 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
             } catch (err) {
               // Ältere Datenbanken kennen die Sperr-Spalten noch nicht.
               const msg = err instanceof Error ? err.message : String(err);
-              if (!/is_blocked|blocked_at/.test(msg)) throw err;
+              if (!/is_blocked|blocked_at|last_seen_at/.test(msg)) throw err;
               const fallbackColumns = PROFILE_OVERVIEW_COLUMNS
                 .split(", ")
-                .filter((c) => c !== "is_blocked" && c !== "blocked_at")
+                .filter((c) => c !== "is_blocked" && c !== "blocked_at" && c !== "last_seen_at")
                 .join(", ");
               return await fetchAll<ProfileRow>(() => supabase.from("profiles").select(fallbackColumns).order("created_at", { ascending: false }));
             }

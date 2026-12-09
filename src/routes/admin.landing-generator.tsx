@@ -167,7 +167,7 @@ const EMPTY: Branding = {
   recruiter_name: "Martin Schneider",
   recruiter_avatar_url: "",
   recruiter_avatar_data_url: "",
-  booking_mode: "calendly",
+  booking_mode: "email",
   quiz_end_mode: "register_only",
   event_description: "",
   booking_window_days: 30,
@@ -1469,9 +1469,11 @@ document.addEventListener('submit', function(e){
                 </div>
                 <div className="grid sm:grid-cols-3 gap-2">
                   {([
-                    { id: "email", title: "E-Mail (kein Termin)", desc: "„Vielen Dank“ ohne Terminlink. Du schreibst manuell im Postfach." },
-                    { id: "calendly", title: "Calendly → Interview", desc: "Calendly-Buchung, Weiterleitung auf /bewerbung zum KI-Interview." },
-                    { id: "quiz", title: "Fragen-Strecke", desc: "1 Frage pro Bildschirm → „Passt zu uns“ + Registrierungslink." },
+                    { id: "email", title: "Sofort ins Portal (empfohlen)", desc: "Konto wird sofort angelegt, Zugangsdaten auf der Seite, per Mail und SMS." },
+                    { id: "calendly", title: "Calendly → Interview (alt)", desc: "Alter Weg, nicht mehr empfohlen." },
+                    ...(branding.booking_mode === "quiz"
+                      ? [{ id: "quiz", title: "Fragen-Strecke (alt)", desc: "Nicht mehr empfohlen – bitte auf „Sofort ins Portal“ umstellen." } as const]
+                      : []),
                   ] as const).map((opt) => (
                     <button
                       key={opt.id}
