@@ -47,3 +47,5 @@
 - All SMS go through src/lib/sms.server.ts (Twilio REST direct; inbound: signed /api/public/twilio-sms-inbound → sms_inbound, STOP → sms_optout; env TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN because the portal is self-hosted; sender = tenant sms_sender_name or name, logs to sms_outbound, honors sms_optout). Why: company is always the sender and every SMS is auditable.
 - Landing booking_mode "email" creates the portal account in /api/public/applications and returns portal_access to the page; credentials are never put in URLs. Why: applicants reach the portal without a self-registration step.
 - Applicant tabs on /admin/bewerbungen come only from src/lib/applicant-funnel.ts (recorded login via profiles.last_seen_at, contract, ID, manual approval); an account alone never counts as "Portal betreten". Why: tabs must reflect real events, old Calendly/interview phases stay as history only.
+
+- Only one application path exists: every landing submission creates the portal account immediately (applications.ts forces mail mode); Calendly, interview and Fragen-Strecke routes only redirect to /login or /admin. Why: maximum conversion, no extra step before the portal.

@@ -199,6 +199,11 @@ export const Route = createFileRoute("/api/public/applications")({
             };
           }
         }
+        // Einziger Bewerbungsweg: Sofort ins Portal. Calendly, Interview und
+        // Fragen-Strecke sind für alle Landings abgeschaltet, egal was gespeichert ist.
+        calendlyOnLanding = null;
+        interviewMode = null;
+        partner = null;
         // Booking-Mode pro Landing Page steuert Calendly vs. eigenes System.
         // 'calendly' → Calendly-Flow; 'internal' → eigenes Buchungssystem.
         // Terminbuchung läuft immer über Calendly — internes Buchungssystem
@@ -722,7 +727,7 @@ export const Route = createFileRoute("/api/public/applications")({
 
         // Fragen-Strecke: Bewerber direkt in den Fragebogen (/fragen/<token>) schicken.
         let quiz_url: string | null = null;
-        if ((landingPage as any)?.booking_mode === "quiz" && appId && !d.is_test) {
+        if (false as boolean) {
           try {
             const { data: tokRow } = await supabaseAdmin
               .from("applications").select("magic_token").eq("id", appId).maybeSingle();
@@ -742,7 +747,7 @@ export const Route = createFileRoute("/api/public/applications")({
 
         // Mail-Modus: Konto sofort anlegen, Zugangsdaten auf der Danke-Seite + per Mail/SMS.
         let portal_access: { email: string; password: string; login_url: string } | null = null;
-        const isMailMode = (landingPage as any)?.booking_mode === "email";
+        const isMailMode = true;
         if (isMailMode && !(wasNewlyCreated && resolvedTenantId && !d.is_test && appId)) {
           console.warn("[applications] portal_account_not_attempted", { requestId, wasNewlyCreated, tenant: !!resolvedTenantId, is_test: !!d.is_test, appId: !!appId });
         }

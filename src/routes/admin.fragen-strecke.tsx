@@ -1,11 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AdminAutoMailsPage } from "@/routes/admin.automatische-mails";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Alter Bewerbungsweg (Calendly / Interview / Fragen-Strecke) ist abgeschaltet.
+// Pfad bleibt für alte Links erhalten und leitet weiter.
 export const Route = createFileRoute("/admin/fragen-strecke")({
-  head: () => ({ meta: [{ title: "Fragen-Strecke | Admin" }, { name: "description", content: "Fragen der Fragen-Strecke bearbeiten." }] }),
-  component: FragenStreckePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/admin" });
+  },
 });
-
-function FragenStreckePage() {
-  return <AdminAutoMailsPage initialTab="quiz" />;
-}

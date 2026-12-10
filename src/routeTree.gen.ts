@@ -91,18 +91,15 @@ import { Route as ApiPublicAutoRemindersCronRouteImport } from './routes/api/pub
 import { Route as ApiPublicBookingRouteImport } from './routes/api/public/booking'
 import { Route as ApiPublicBotRecorderScriptRouteImport } from './routes/api/public/bot-recorder-script'
 import { Route as ApiPublicBotRecordingsRouteImport } from './routes/api/public/bot-recordings'
-import { Route as ApiPublicCalendlyWebhookRouteImport } from './routes/api/public/calendly-webhook'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicDomainHealthCronRouteImport } from './routes/api/public/domain-health-cron'
 import { Route as ApiPublicInterviewChatRouteImport } from './routes/api/public/interview-chat'
-import { Route as ApiPublicInterviewTestCreateRouteImport } from './routes/api/public/interview-test-create'
 import { Route as ApiPublicInterviewVoiceRouteImport } from './routes/api/public/interview-voice'
 import { Route as ApiPublicInvitePrefillRouteImport } from './routes/api/public/invite-prefill'
 import { Route as ApiPublicLandingServerBootstrapRouteImport } from './routes/api/public/landing-server-bootstrap'
 import { Route as ApiPublicLandingServerHeartbeatRouteImport } from './routes/api/public/landing-server-heartbeat'
 import { Route as ApiPublicLeadMailingCronRouteImport } from './routes/api/public/lead-mailing-cron'
 import { Route as ApiPublicPortalRemindersCronRouteImport } from './routes/api/public/portal-reminders-cron'
-import { Route as ApiPublicQuizRouteImport } from './routes/api/public/quiz'
 import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
 import { Route as ApiPublicSmsPollCronRouteImport } from './routes/api/public/sms-poll-cron'
 import { Route as ApiPublicTtsTestRouteImport } from './routes/api/public/tts-test'
@@ -528,12 +525,6 @@ const ApiPublicBotRecordingsRoute = ApiPublicBotRecordingsRouteImport.update({
   path: '/api/public/bot-recordings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicCalendlyWebhookRoute =
-  ApiPublicCalendlyWebhookRouteImport.update({
-    id: '/api/public/calendly-webhook',
-    path: '/api/public/calendly-webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicContactRoute = ApiPublicContactRouteImport.update({
   id: '/api/public/contact',
   path: '/api/public/contact',
@@ -550,12 +541,6 @@ const ApiPublicInterviewChatRoute = ApiPublicInterviewChatRouteImport.update({
   path: '/api/public/interview-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicInterviewTestCreateRoute =
-  ApiPublicInterviewTestCreateRouteImport.update({
-    id: '/api/public/interview-test-create',
-    path: '/api/public/interview-test-create',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicInterviewVoiceRoute = ApiPublicInterviewVoiceRouteImport.update({
   id: '/api/public/interview-voice',
   path: '/api/public/interview-voice',
@@ -590,11 +575,6 @@ const ApiPublicPortalRemindersCronRoute =
     path: '/api/public/portal-reminders-cron',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicQuizRoute = ApiPublicQuizRouteImport.update({
-  id: '/api/public/quiz',
-  path: '/api/public/quiz',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicResendWebhookRoute = ApiPublicResendWebhookRouteImport.update({
   id: '/api/public/resend-webhook',
   path: '/api/public/resend-webhook',
@@ -726,18 +706,15 @@ export interface FileRoutesByFullPath {
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
   '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
-  '/api/public/calendly-webhook': typeof ApiPublicCalendlyWebhookRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/domain-health-cron': typeof ApiPublicDomainHealthCronRoute
   '/api/public/interview-chat': typeof ApiPublicInterviewChatRoute
-  '/api/public/interview-test-create': typeof ApiPublicInterviewTestCreateRoute
   '/api/public/interview-voice': typeof ApiPublicInterviewVoiceRoute
   '/api/public/invite-prefill': typeof ApiPublicInvitePrefillRoute
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
   '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
-  '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
@@ -829,18 +806,15 @@ export interface FileRoutesByTo {
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
   '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
-  '/api/public/calendly-webhook': typeof ApiPublicCalendlyWebhookRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/domain-health-cron': typeof ApiPublicDomainHealthCronRoute
   '/api/public/interview-chat': typeof ApiPublicInterviewChatRoute
-  '/api/public/interview-test-create': typeof ApiPublicInterviewTestCreateRoute
   '/api/public/interview-voice': typeof ApiPublicInterviewVoiceRoute
   '/api/public/invite-prefill': typeof ApiPublicInvitePrefillRoute
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
   '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
-  '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
@@ -935,18 +909,15 @@ export interface FileRoutesById {
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/bot-recorder-script': typeof ApiPublicBotRecorderScriptRoute
   '/api/public/bot-recordings': typeof ApiPublicBotRecordingsRoute
-  '/api/public/calendly-webhook': typeof ApiPublicCalendlyWebhookRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/domain-health-cron': typeof ApiPublicDomainHealthCronRoute
   '/api/public/interview-chat': typeof ApiPublicInterviewChatRoute
-  '/api/public/interview-test-create': typeof ApiPublicInterviewTestCreateRoute
   '/api/public/interview-voice': typeof ApiPublicInterviewVoiceRoute
   '/api/public/invite-prefill': typeof ApiPublicInvitePrefillRoute
   '/api/public/landing-server-bootstrap': typeof ApiPublicLandingServerBootstrapRoute
   '/api/public/landing-server-heartbeat': typeof ApiPublicLandingServerHeartbeatRoute
   '/api/public/lead-mailing-cron': typeof ApiPublicLeadMailingCronRoute
   '/api/public/portal-reminders-cron': typeof ApiPublicPortalRemindersCronRoute
-  '/api/public/quiz': typeof ApiPublicQuizRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
   '/api/public/sms-poll-cron': typeof ApiPublicSmsPollCronRoute
   '/api/public/tts-test': typeof ApiPublicTtsTestRoute
@@ -1041,18 +1012,15 @@ export interface FileRouteTypes {
     | '/api/public/booking'
     | '/api/public/bot-recorder-script'
     | '/api/public/bot-recordings'
-    | '/api/public/calendly-webhook'
     | '/api/public/contact'
     | '/api/public/domain-health-cron'
     | '/api/public/interview-chat'
-    | '/api/public/interview-test-create'
     | '/api/public/interview-voice'
     | '/api/public/invite-prefill'
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
     | '/api/public/portal-reminders-cron'
-    | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
@@ -1144,18 +1112,15 @@ export interface FileRouteTypes {
     | '/api/public/booking'
     | '/api/public/bot-recorder-script'
     | '/api/public/bot-recordings'
-    | '/api/public/calendly-webhook'
     | '/api/public/contact'
     | '/api/public/domain-health-cron'
     | '/api/public/interview-chat'
-    | '/api/public/interview-test-create'
     | '/api/public/interview-voice'
     | '/api/public/invite-prefill'
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
     | '/api/public/portal-reminders-cron'
-    | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
@@ -1249,18 +1214,15 @@ export interface FileRouteTypes {
     | '/api/public/booking'
     | '/api/public/bot-recorder-script'
     | '/api/public/bot-recordings'
-    | '/api/public/calendly-webhook'
     | '/api/public/contact'
     | '/api/public/domain-health-cron'
     | '/api/public/interview-chat'
-    | '/api/public/interview-test-create'
     | '/api/public/interview-voice'
     | '/api/public/invite-prefill'
     | '/api/public/landing-server-bootstrap'
     | '/api/public/landing-server-heartbeat'
     | '/api/public/lead-mailing-cron'
     | '/api/public/portal-reminders-cron'
-    | '/api/public/quiz'
     | '/api/public/resend-webhook'
     | '/api/public/sms-poll-cron'
     | '/api/public/tts-test'
@@ -1302,18 +1264,15 @@ export interface RootRouteChildren {
   ApiPublicBookingRoute: typeof ApiPublicBookingRoute
   ApiPublicBotRecorderScriptRoute: typeof ApiPublicBotRecorderScriptRoute
   ApiPublicBotRecordingsRoute: typeof ApiPublicBotRecordingsRoute
-  ApiPublicCalendlyWebhookRoute: typeof ApiPublicCalendlyWebhookRoute
   ApiPublicContactRoute: typeof ApiPublicContactRoute
   ApiPublicDomainHealthCronRoute: typeof ApiPublicDomainHealthCronRoute
   ApiPublicInterviewChatRoute: typeof ApiPublicInterviewChatRoute
-  ApiPublicInterviewTestCreateRoute: typeof ApiPublicInterviewTestCreateRoute
   ApiPublicInterviewVoiceRoute: typeof ApiPublicInterviewVoiceRoute
   ApiPublicInvitePrefillRoute: typeof ApiPublicInvitePrefillRoute
   ApiPublicLandingServerBootstrapRoute: typeof ApiPublicLandingServerBootstrapRoute
   ApiPublicLandingServerHeartbeatRoute: typeof ApiPublicLandingServerHeartbeatRoute
   ApiPublicLeadMailingCronRoute: typeof ApiPublicLeadMailingCronRoute
   ApiPublicPortalRemindersCronRoute: typeof ApiPublicPortalRemindersCronRoute
-  ApiPublicQuizRoute: typeof ApiPublicQuizRoute
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
   ApiPublicSmsPollCronRoute: typeof ApiPublicSmsPollCronRoute
   ApiPublicTtsTestRoute: typeof ApiPublicTtsTestRoute
@@ -1899,13 +1858,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBotRecordingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/calendly-webhook': {
-      id: '/api/public/calendly-webhook'
-      path: '/api/public/calendly-webhook'
-      fullPath: '/api/public/calendly-webhook'
-      preLoaderRoute: typeof ApiPublicCalendlyWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/contact': {
       id: '/api/public/contact'
       path: '/api/public/contact'
@@ -1925,13 +1877,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/interview-chat'
       fullPath: '/api/public/interview-chat'
       preLoaderRoute: typeof ApiPublicInterviewChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/interview-test-create': {
-      id: '/api/public/interview-test-create'
-      path: '/api/public/interview-test-create'
-      fullPath: '/api/public/interview-test-create'
-      preLoaderRoute: typeof ApiPublicInterviewTestCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/interview-voice': {
@@ -1974,13 +1919,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/portal-reminders-cron'
       fullPath: '/api/public/portal-reminders-cron'
       preLoaderRoute: typeof ApiPublicPortalRemindersCronRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/quiz': {
-      id: '/api/public/quiz'
-      path: '/api/public/quiz'
-      fullPath: '/api/public/quiz'
-      preLoaderRoute: typeof ApiPublicQuizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/resend-webhook': {
@@ -2228,18 +2166,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBookingRoute: ApiPublicBookingRoute,
   ApiPublicBotRecorderScriptRoute: ApiPublicBotRecorderScriptRoute,
   ApiPublicBotRecordingsRoute: ApiPublicBotRecordingsRoute,
-  ApiPublicCalendlyWebhookRoute: ApiPublicCalendlyWebhookRoute,
   ApiPublicContactRoute: ApiPublicContactRoute,
   ApiPublicDomainHealthCronRoute: ApiPublicDomainHealthCronRoute,
   ApiPublicInterviewChatRoute: ApiPublicInterviewChatRoute,
-  ApiPublicInterviewTestCreateRoute: ApiPublicInterviewTestCreateRoute,
   ApiPublicInterviewVoiceRoute: ApiPublicInterviewVoiceRoute,
   ApiPublicInvitePrefillRoute: ApiPublicInvitePrefillRoute,
   ApiPublicLandingServerBootstrapRoute: ApiPublicLandingServerBootstrapRoute,
   ApiPublicLandingServerHeartbeatRoute: ApiPublicLandingServerHeartbeatRoute,
   ApiPublicLeadMailingCronRoute: ApiPublicLeadMailingCronRoute,
   ApiPublicPortalRemindersCronRoute: ApiPublicPortalRemindersCronRoute,
-  ApiPublicQuizRoute: ApiPublicQuizRoute,
   ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,
   ApiPublicSmsPollCronRoute: ApiPublicSmsPollCronRoute,
   ApiPublicTtsTestRoute: ApiPublicTtsTestRoute,

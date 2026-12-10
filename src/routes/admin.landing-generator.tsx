@@ -824,7 +824,7 @@ document.addEventListener('submit', function(e){
         recruiter_avatar_data_url: branding.recruiter_avatar_data_url || null,
         logo_data_url: logoDataUrl,
         favicon_data_url: faviconDataUrl,
-        booking_mode: branding.booking_mode ?? "calendly",
+        booking_mode: "email",
         quiz_end_mode: branding.quiz_end_mode ?? "register_only",
         event_description: branding.event_description || null,
         booking_window_days: Number(branding.booking_window_days ?? 30),
@@ -1464,34 +1464,14 @@ document.addEventListener('submit', function(e){
                 <div>
                   <Label className="text-xs font-semibold">Bewerbungs-Weg nach dem Formular</Label>
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Jederzeit umschaltbar: alle Wege nutzen dasselbe Bewerbungsformular, nur der Schritt danach ändert sich.
+                    Calendly und Fragen-Strecke sind abgeschaltet.
                   </p>
                 </div>
-                <div className="grid sm:grid-cols-3 gap-2">
-                  {([
-                    { id: "email", title: "Sofort ins Portal (empfohlen)", desc: "Konto wird sofort angelegt, Zugangsdaten auf der Seite, per Mail und SMS." },
-                    { id: "calendly", title: "Calendly → Interview (alt)", desc: "Alter Weg, nicht mehr empfohlen." },
-                    ...(branding.booking_mode === "quiz"
-                      ? [{ id: "quiz", title: "Fragen-Strecke (alt)", desc: "Nicht mehr empfohlen – bitte auf „Sofort ins Portal“ umstellen." } as const]
-                      : []),
-                  ] as const).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setBranding((b) => ({ ...b, booking_mode: opt.id }))}
-                      className={cn(
-                        "text-left rounded-md border-2 p-3 transition-all text-xs",
-                        branding.booking_mode === opt.id
-                          ? "border-primary bg-primary/5"
-                          : "border-border hover:border-primary/40",
-                      )}
-                    >
-                      <div className="font-semibold">{opt.title}</div>
-                      <div className="text-[11px] text-muted-foreground mt-1">{opt.desc}</div>
-                    </button>
-                  ))}
+                <div className="rounded-md border-2 border-primary bg-primary/5 p-3 text-xs">
+                  <div className="font-semibold">Sofort ins Portal</div>
+                  <div className="text-[11px] text-muted-foreground mt-1">Einziger Weg: Konto wird sofort angelegt, Zugangsdaten auf der Seite, per Mail und SMS.</div>
                 </div>
-                {branding.booking_mode === "quiz" && (
+                {false && (
                   <div className="pt-2 border-t border-border/60 space-y-1.5">
                     <Label className="text-xs font-medium">Was wird nach der Fragen-Strecke angeboten?</Label>
                     <select

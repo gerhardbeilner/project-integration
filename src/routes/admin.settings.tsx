@@ -171,7 +171,6 @@ const SECTIONS: { value: string; hint: string; tiles: TileDef[] }[] = [
     hint: "Bewerbungsstrecke: Termine, KI-Interview, Partner.",
     tiles: [
       
-      { to: "/admin/calendly", title: "Calendly", desc: "Webhooks, Event-Types, Signing-Keys", icon: CalendarClock },
       { to: "/admin/ai-settings", title: "KI-Assistent", desc: "An/Aus, FAQ, System-Prompt, Modell", icon: Bot },
     ],
   },
