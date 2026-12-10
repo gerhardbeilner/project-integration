@@ -24,6 +24,19 @@
 - Verdienst-Vorschau entfällt.
 - Aufräumen im Mitarbeiter-Menü: alte Interview-/Termin-Hinweise aus Bewerberzeiten entfernen, falls noch sichtbar.
 
+## 3b. Vertrauen und Hilfe
+- Einheitlicher Firmenname: SMS-Absender, Mail-Absender, Mail-Signatur, Portal-Kopf und Vertrag zeigen immer denselben Firmennamen. Fehlt er irgendwo, wird er überall vom Firmennamen übernommen.
+- Auf jeder Onboarding-Seite (Vertrag, Ausweis, Profil) ein kleiner Knopf „Hilfe? Schreib uns“, der den Chat öffnet. Vorher prüfen, dass es dort keinen doppelten Hilfe-/Kontakt-Knopf gibt; überflüssige Hinweise und Knöpfe entfernen.
+
+## 3c. Weitere Ideen (optional)
+- Funnel pro Firma: Bewerbung → Portal betreten → Vertrag → Ausweis → Freigeschaltet → Startauftrag, mit Prozentzahlen.
+- Nach dem Ausweis-Upload eine SMS an dich, damit du schnell freischaltest.
+
+## 3d. Gesamtprüfung vor Deploy
+- Alle Seiten im Mitarbeiter-Portal und im Admin auf den neuen Weg prüfen: keine Calendly-/Interview-/Fragebogen-Reste, keine toten Links, keine Sperren vor dem Portal.
+- Testdurchlauf: Bewerbung → Zugangsdaten → Login → Vertrag → Ausweis → Freischaltung → Startauftrag.
+- Build und Tests grün.
+
 ## 4. Zum Schluss
 - Neue Website pro Firma mit Animation „Bewerbung wird geprüft" (eigene Runde).
 - Server-Neuaufbau.
