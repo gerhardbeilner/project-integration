@@ -1,46 +1,35 @@
-# Portal auf einen Bewerbungsweg umstellen (nur „Sofort ins Portal" per Mail)
+# Nur noch ein Bewerbungsweg: „Sofort ins Portal" (Mail)
+
+## Stand der Prüfung
+Schon umgesetzt (letzter Commit, noch nicht deployt): neue Bewerbungs-Reiter, „Bereit zur Freischaltung", FAQ vor dem Onboarding, To-Do/Fragen-Strecke/Anruf-Liste aus dem Menü, Generator-Standard „Sofort ins Portal".
+
+Noch offen, im Code gefunden:
+- Calendly steckt noch in Landing-Server, allen Themes (site-17…25, gemeinsames Formular), Generator, Bewerbungen, Personen-Detail, Partnerfirmen, Lead-Mailing, Mail-Kette, Statistiken, Einstellungen, Termin-Funktionen, Eingangsbestätigung, eigene Admin-Seite „Calendly" und Webhook.
+- Fragen-Strecke: Seite `/fragen/…`, Admin-Seite, Quiz-Schnittstelle, Weiterleitung in allen Themes.
+- Alter Interview-Weg: `/interview/…`, Sprach-Interview, `/termin/buchen/…`, `/bewerbung/verbinden`.
+- Startauftrag: Mitarbeiter können noch keinen Auftrag selbst buchen.
 
 ## Entscheidung
-Calendly und Fragen-Strecke werden für neue Bewerbungen komplett entfernt. Es gibt nur noch einen Weg:
+Calendly und Fragen-Strecke werden für **alle** Landing Pages abgeschaltet, auch alte. Jede Bewerbung läuft über: Bewerbung → sofort Konto + Zugangsdaten auf der Seite, per Mail und SMS → Portal → Vertrag → Ausweis → deine Freischaltung → Startauftrag.
+Alte Bewerber, Mitarbeiter, Chats, Postfach, Verträge, Ausweise bleiben unverändert. Alte Termine/Interviews bleiben nur als Hinweis in der Detailansicht.
 
-```text
-Bewerbung (3–4 Felder) → 3-Sek.-„Prüfung" → „Bewerbung angenommen" + Zugangsdaten
-→ Mail + SMS sofort → Portal → Vertrag → Ausweis → Einführung
-→ „Bereit zur Freischaltung" (du) → Freischaltungs-Mail/SMS → Startauftrag buchen
-```
+## Schritte
+1. **Alle Landing Pages auf Mail umstellen:** Datenbank-Update setzt jede Landing auf „Sofort ins Portal"; die Bewerbungsschnittstelle behandelt Calendly/Quiz künftig immer wie Mail (auch wenn ein alter Wert gespeichert ist).
+2. **Calendly entfernen:** Admin-Seite „Calendly", Webhook, Calendly-Felder im Generator, Partnerfirmen, Einstellungen, Lead-Mailing und Mail-Texten raus. Eingangsbestätigung ohne Terminlink.
+3. **Fragen-Strecke entfernen:** Seite, Admin-Seite, Schnittstelle und Weiterleitung in den Themes raus. Gespeicherte Antworten bleiben in der Datenbank.
+4. **Alten Interview-/Termin-Weg entfernen:** Interview-, Sprach-Interview-, Terminbuchungs- und Verbinden-Seiten raus; alte Links landen auf dem Portal-Login. Auftragstermine bleiben unberührt.
+5. **Erinnerungen und Zeitpläne prüfen:** alle Erinnerungen, die an Termin/Interview hängen, abschalten; dir die SQL-Befehle für alte Zeitpläne auf dem Backend-Server geben.
+6. **Alte Themes:** nicht mehr im Generator wählbar. Die Dateien bleiben vorerst, damit alte, noch erreichbare Firmenseiten weiter Bewerbungen annehmen (die dann über den Mail-Weg laufen). Endgültig gelöscht werden sie erst, wenn die neuen Firmen-Websites stehen und die alten Seiten offline sind.
+7. **Komplette Prüfung:** Build, Tests, Testbewerbung in der Vorschau; Liste, was du nach dem Deploy live testest.
 
-Alte Konten, Chats, Postfach, Verträge, Ausweise und alte Termin-/Interview-Stände bleiben erhalten (nur als Historie).
-
-## 1. Calendly und Fragen-Strecke entfernen
-- Landing-Generator: Auswahl des Bewerbungswegs entfällt, jede Landing nutzt fest „Sofort ins Portal".
-- Bestehende Landings mit Calendly oder Fragen-Strecke werden per SQL auf den Mail-Weg umgestellt.
-- Admin-Seiten „Fragen-Strecke", Calendly-Einstellungen, Interview-/Termin-Bereiche und zugehörige Erinnerungen entfernen.
-- Öffentliche Fragebogen-Seite und Quiz-Schnittstelle: alte Links leiten ins Portal-Login statt Fehlerseite.
-- Alle Mails, SMS und Zeitpläne mit Calendly-/Interview-Bezug entfernen; Auftragstermine bleiben unberührt.
-- SQL für den Backend-Server: alte Calendly-/Interview-Zeitpläne abschalten.
-
-## 2. Alte Landing-Page-Themes
-- Alle bisherigen Themes (site-1…25, theme-…) und der Baukasten werden für neue Seiten nicht mehr angeboten.
-- Zuerst wird geprüft, welche noch live geschalteten Landings ein Theme brauchen. Diese laufen weiter, bis du sie archivierst; danach werden die Theme-Dateien gelöscht.
-- Neu: pro aktiver Firma eine eigene, professionelle Website (nach Vorbild testfabrik.tv / pointview) – die erste bauen wir nach dem Deploy zusammen, sobald du die Firma nennst.
-
-## 3. Was noch fehlt (aus den bisherigen Gesprächen)
-- Bewerbungsformular: 3-Sekunden-Prüfanimation und Seite „Bewerbung angenommen" mit Hinweis auf Mail/Spam-Ordner.
-- Zweite Mail „Wichtige Informationen für Ihren Start" (Schritt-für-Schritt), wie bei der Konkurrenz.
-- SMS direkt nach der Bewerbung (Twilio) – Test mit echtem Twilio-Konto steht noch aus.
-- Startauftrag: Mitarbeiter sehen bisher nur zugewiesene Aufträge. Neu: nach Freischaltung steht ein Startauftrag oben, mit einem Klick buchbar; Freischaltungs-Mail/SMS verlinkt darauf.
-- Erinnerung nach 24 Std., wenn Vertrag oder Ausweis fehlen (8–21 Uhr).
-- To-Do-Seite und Anruf-Liste: sind aus dem Menü raus, Code wird nun ganz entfernt (Daten bleiben).
-- Portal-Login für Bewerber: Passwortänderung beim ersten Login empfehlen, nicht erzwingen.
-
-## 4. Komplettprüfung danach
-- Testbewerbung auf einer Landing durchspielen: Mail, SMS, Login, Vertrag, Ausweis, Freischaltung, Startauftrag.
-- Prüfen, dass alte Mitarbeiter und Chats unverändert funktionieren.
-- Dann Deploy-Befehl und SQL-Schritte für den Backend-Server.
+## Danach (eigene Runde, nicht jetzt)
+- Startauftrag zum Selbstbuchen nach der Freischaltung.
+- Neue, eigenständige Website pro aktiver Firma nach Konkurrenz-Vorbild, inkl. 3-Sekunden-„Bewerbung wird geprüft"-Animation.
 
 ## Technische Details
-- Entfernen: `admin.fragen-strecke.tsx`, `fragen.$token.tsx` (→ Redirect), `api/public/quiz.ts`, Quiz-Zweig in `api/public/applications.ts`, Calendly-Felder in `admin.settings.tsx`/Generator; 44 Dateien mit Calendly-Bezug durchgehen.
-- Migration in `supabase/manual-migrations`: `booking_mode` → `email` für alle Landings, Calendly-Cron-Jobs deaktivieren (additiv, transaktional).
-- Themes: Abfrage der live Landings mit `theme`; Theme-Assets und Tests (`premium-theme-standard.test.ts`) nur entfernen, wenn keine live Landing mehr betroffen ist.
-- Startauftrag: Flag `is_starter` an Auftragsvorlagen, Selbstbuchung nur für freigeschaltete Mitarbeiter, Test für die Buchungsregel.
-- AGENTS.md-Regeln zu Fragen-Strecke/Calendly/Themes anpassen.
+- Migration in `supabase/manual-migrations`: `update landing_pages set booking_mode='email'` (additiv, idempotent).
+- `applications.ts`: Quiz-/Calendly-Zweige löschen, `redirect_url` nur noch Portal.
+- Routen löschen: `admin.calendly`, `admin.fragen-strecke`, `fragen.$token`, `api/public/quiz`, `api/public/calendly-webhook`, `interview.*`, `interview-test`, `termin.buchen.$token`, `bewerbung.verbinden`; Redirect-Route für alte Pfade.
+- Themes `script.js` + `_shared/form-section.js` + `landing-server/sections-renderer.js`: nur noch Portal-Zugang anzeigen; Theme-Assets neu bauen; Landing-Server danach synchronisieren.
+- Generator: Theme-Auswahl ausblenden für alte Themes, `booking_mode`-Auswahl entfernen.
+- AGENTS.md-Regeln zu Calendly/Quiz/Interview ersetzen.
