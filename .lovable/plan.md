@@ -4,11 +4,11 @@
 - Nach der Freischaltung kann jeder Mitarbeiter unter „Termine" selbst Termine buchen (Datum + Uhrzeit, bis zu 3 im Voraus). Aufträge selbst sieht er aber nur, wenn du sie ihm zuweist. Es gibt keine Liste „freie Aufträge".
 - Calendly-Reste stehen noch in: Partnerfirmen, Lead-Mailing (Texte/Platzhalter), Vermittlung, Statistiken, Landing-Funnel-Karte, Personen-Detail, Bewerbungen, Automatische Mails, Calendly-Admin-Seite, alte Seiten für Interview/Terminbuchung/Fragen.
 
-## 1. Startauftrag
-Je nach deiner Antwort:
-- A) Automatisch: Bei der Freischaltung bekommt der Mitarbeiter einen vorher festgelegten Startauftrag zugewiesen; die Freischaltungs-SMS/-Mail verlinkt direkt darauf.
-- B) Selbst buchen: Pro Firma eine Liste freier Aufträge, Mitarbeiter klickt „Übernehmen".
-Empfehlung: A – null Suchen, direkt loslegen.
+## 1. Startauftrag (automatisch)
+- Pro Firma legst du einmal einen Startauftrag fest (Auswahl aus den vorhandenen Aufträgen).
+- Wenn du jemanden freischaltest, bekommt er diesen Auftrag sofort zugewiesen, nur einmal, auch wenn du mehrmals freischaltest.
+- Die Freischaltungs-SMS und -Mail verlinken direkt auf diesen Auftrag.
+- Ist kein Startauftrag festgelegt, läuft alles wie bisher und du bekommst einen Hinweis.
 
 ## 2. Calendly komplett entfernen
 - Admin-Menüpunkt und Seite Calendly weg, Felder in Partnerfirmen und Lead-Mailing raus bzw. durch „Portal-Link" ersetzen.
@@ -31,6 +31,6 @@ Empfehlung: A – null Suchen, direkt loslegen.
 - Server-Neuaufbau.
 
 ## Technische Details
-- Startauftrag A: Feld `start_task_id` pro Tenant, beim Freischalten `task_assignments` anlegen (idempotent), Link in Freischaltungs-SMS.
+- Startauftrag: Feld `start_task_id` pro Tenant, beim Freischalten `task_assignments` anlegen (idempotent), Link in Freischaltungs-SMS.
 - Calendly: Spalten bleiben in der DB (additiv, nichts droppen), nur UI/Server-Code entfernen; `admin.calendly.tsx` und `calendly.functions.ts` entfernen, Typen unberührt.
 - Reminder-Stufen in `src/lib/portal-reminders.ts` erweitern, Tests ergänzen.
