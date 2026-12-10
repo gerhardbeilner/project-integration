@@ -305,7 +305,7 @@ function PersonDetailPage() {
     ) : null,
   });
 
-  // 2) Termin — nutzt applications.scheduled_at + booking_status (Calendly-Webhook).
+  // 2) Termin (nur Historie des alten Wegs; ohne Termin wird der Schritt ausgeblendet).
   const bookingStatus: string | null = app?.booking_status ?? null;
   const cancelled = bookingStatus === "cancelled";
   
@@ -348,7 +348,7 @@ function PersonDetailPage() {
           <div className="text-amber-700 dark:text-amber-300">⚠️ Termin liegt zurück, aber kein Interview registriert (No-Show?)</div>
         )}
         {!hasScheduledAt && !bookingStatus && app && (
-          <div className="text-[11px]">Bewerbung eingegangen, aber noch kein Calendly-Termin gebucht.</div>
+          <div className="text-[11px]">Alter Bewerbungsweg: kein Termin gebucht.</div>
         )}
         {app?.id && <AppointmentHistory applicationId={app.id} />}
       </div>
@@ -673,7 +673,7 @@ function PersonDetailPage() {
       <div className="relative">
         <div className="absolute left-[19px] top-2 bottom-2 w-px bg-border" />
         <ol className="space-y-4">
-          {steps.map((s) => (
+          {steps.filter((s) => !((s.key === "appointment" || s.key === "interview") && (s.status === "skipped" || s.status === "pending"))).map((s) => (
             <TimelineStep key={s.key} step={s} />
           ))}
         </ol>

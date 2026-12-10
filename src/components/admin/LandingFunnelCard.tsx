@@ -5,8 +5,8 @@ import { getLandingFunnelStats } from "@/lib/quiz-and-auto-mails.functions";
 
 const MODE_LABEL: Record<string, { name: string; step2: string }> = {
   email: { name: "E-Mail", step2: "Eingegangen" },
-  calendly: { name: "Calendly", step2: "Termin gebucht" },
-  quiz: { name: "Fragen-Strecke", step2: "Fragen fertig" },
+  calendly: { name: "Alt (Calendly)", step2: "Termin gebucht" },
+  quiz: { name: "Alt (Fragen-Strecke)", step2: "Fragen fertig" },
 };
 
 export function LandingFunnelCard() {
@@ -24,7 +24,7 @@ export function LandingFunnelCard() {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Quoten-Übersicht pro Landingpage (E-Mail / Calendly / Fragen-Strecke)</CardTitle>
+        <CardTitle className="text-sm">Quoten-Übersicht pro Landingpage</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -47,7 +47,7 @@ export function LandingFunnelCard() {
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((r) => {
-                  const meta = MODE_LABEL[r.booking_mode] ?? MODE_LABEL["calendly"]!;
+                  const meta = MODE_LABEL[r.booking_mode] ?? MODE_LABEL["email"]!;
                   return (
                     <tr key={r.id}>
                       <td className="py-2 pr-3 font-medium">{r.domain || r.slug}</td>

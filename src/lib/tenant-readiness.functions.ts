@@ -178,18 +178,6 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
               },
         );
       }
-      const calendlyMissing = myLandings.filter((l: any) => l.booking_mode === "calendly" && !l.calendly_url);
-      if (calendlyMissing.length) {
-        checks.push({
-          key: "calendly",
-          group: "Termine",
-          label: "Calendly-Link hinterlegt",
-          detail: `${calendlyMissing.length} Seite(n) nutzen Calendly, haben aber keinen Link.`,
-          severity: "block",
-          href: "/admin/calendly",
-        });
-      }
-
       // ---------- Interview ----------
       const promptSources = myLandings
         .map((l: any) => l.interview_system_prompt)

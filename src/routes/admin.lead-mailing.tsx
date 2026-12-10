@@ -97,13 +97,13 @@ function LeadMailingPage() {
   const bucketLabel = isPool ? "Ohne Firma" : tenantName;
   const preview = useMemo(() => {
     if (!form) return "";
-    const v = { Vorname: "Anna", Nachname: "Muster", Firma: tenantName, Homepage: form.homepage_url ?? "", Calendly: form.calendly_url ?? "", Absender: form.sender_name ?? "" };
+    const v = { Vorname: "Anna", Nachname: "Muster", Firma: tenantName, Homepage: form.homepage_url ?? "", Calendly: form.calendly_url ?? "", Portal: form.calendly_url ?? "", Absender: form.sender_name ?? "" };
     return `Betreff: ${renderLeadTemplate(form.subject || defaultSubject, v)}\n\n${renderLeadTemplate(form.body || defaultBody, v)}`;
   }, [form, tenantName, defaultBody, defaultSubject]);
   const tenantInfo: any = data?.tenants.find((t: any) => t.id === tenantId) ?? null;
   const htmlPreview = useMemo(() => {
     if (!form) return "";
-    const v = { Vorname: "Anna", Nachname: "Muster", Firma: tenantName, Homepage: form.homepage_url ?? "", Calendly: form.calendly_url ?? "", Absender: form.sender_name ?? "" };
+    const v = { Vorname: "Anna", Nachname: "Muster", Firma: tenantName, Homepage: form.homepage_url ?? "", Calendly: form.calendly_url ?? "", Portal: form.calendly_url ?? "", Absender: form.sender_name ?? "" };
     return renderMail({
       kind: "lead", subject: form.subject ?? "",
       text: renderLeadTemplate(form.body || defaultBody, v),
@@ -196,7 +196,7 @@ function LeadMailingPage() {
   const sendTest = async () => {
     if (!form?.sender_email) { toast({ title: "Erst Absender-Adresse eintragen", variant: "destructive" }); return; }
     setBusy("test");
-    const v = { Vorname: "Anna", Nachname: "Muster", Firma: tenantName, Homepage: form.homepage_url ?? "", Calendly: form.calendly_url ?? "", Absender: form.sender_name ?? "" };
+    const v = { Vorname: "Anna", Nachname: "Muster", Firma: tenantName, Homepage: form.homepage_url ?? "", Calendly: form.calendly_url ?? "", Portal: form.calendly_url ?? "", Absender: form.sender_name ?? "" };
     try {
       await testFn({ data: { to: testTo.trim(), tenant_id: tenantId, sender_email: form.sender_email.trim(), sender_name: form.sender_name?.trim() || null,
         subject: renderLeadTemplate(form.subject || defaultSubject, v), text: renderLeadTemplate(form.body || defaultBody, v) } });
@@ -296,8 +296,8 @@ function LeadMailingPage() {
                 <Input placeholder="Max Mustermann" value={form.sender_name ?? ""} onChange={(e) => setForm({ ...form, sender_name: e.target.value })} /></div>
               <div className="space-y-1"><Label>Homepage-Link</Label>
                 <Input placeholder="https://…" value={form.homepage_url ?? ""} onChange={(e) => setForm({ ...form, homepage_url: e.target.value })} /></div>
-              <div className="space-y-1"><Label>Calendly-Link</Label>
-                <Input placeholder="https://calendly.com/…" value={form.calendly_url ?? ""} onChange={(e) => setForm({ ...form, calendly_url: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Portal-Link</Label>
+                <Input placeholder="https://portal.firma.de/login" value={form.calendly_url ?? ""} onChange={(e) => setForm({ ...form, calendly_url: e.target.value })} /></div>
               <div className="space-y-1"><Label>Tageslimit</Label>
                 <Input type="number" min={1} max={2000} value={form.daily_limit} onChange={(e) => setForm({ ...form, daily_limit: Number(e.target.value) })} />
                 <p className="text-xs text-muted-foreground">Standard: 75 Mails pro Tag und Absender, verteilt von 6 bis 24 Uhr.</p></div>
@@ -306,7 +306,7 @@ function LeadMailingPage() {
               <Input value={form.subject ?? ""} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
             <div className="space-y-1"><Label>Text</Label>
               <Textarea rows={12} value={form.body ?? ""} onChange={(e) => setForm({ ...form, body: e.target.value })} />
-              <p className="text-xs text-muted-foreground">Platzhalter: {"{Vorname} {Nachname} {Firma} {Homepage} {Calendly} {Absender}"}. Ein Abmeldehinweis wird automatisch angehängt.</p></div>
+              <p className="text-xs text-muted-foreground">Platzhalter: {"{Vorname} {Nachname} {Firma} {Homepage} {Portal} {Absender}"}. Ein Abmeldehinweis wird automatisch angehängt.</p></div>
             <div className="space-y-2 rounded-2xl border border-border p-3">
               <p className="text-sm font-medium">E-Mail-Signatur</p>
               <p className="text-xs text-muted-foreground">Gilt für Lead-Mails, Antworten im Postfach und Mails an Mitarbeiter. Leere Felder nutzen die Firmendaten (Domains/Tenants).</p>

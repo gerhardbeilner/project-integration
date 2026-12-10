@@ -399,6 +399,23 @@ function VerificationPage() {
                 )}
               </div>
 
+              <label className={`flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium transition hover:bg-muted/50 ${canUpload ? "cursor-pointer" : "pointer-events-none opacity-50"}`}>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture={current.key === "selfie_url" ? "user" : "environment"}
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) uploadFile(current.key, f);
+                    e.target.value = "";
+                  }}
+                  disabled={uploading === current.key || !canUpload}
+                />
+                <Camera className="h-4 w-4 text-primary" />
+                Mit Handykamera fotografieren
+              </label>
+
               {whatsapp.href && (
                 <a
                   href={`${whatsapp.href}?text=${encodeURIComponent("Hallo, der Ausweis-Upload klappt bei mir nicht – ich schicke das Foto lieber direkt hier.")}`}

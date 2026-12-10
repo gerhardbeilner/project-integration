@@ -219,8 +219,8 @@ function StatistikenPage() {
         </CardHeader>
         <CardContent className="text-xs text-muted-foreground space-y-1.5">
           <p><strong className="text-foreground">Beworben:</strong> Neue Bewerbungen am Tag (ohne Test, nur Vermittlung/Fast-Track). E-Mails werden über das Portal nicht versendet; die Kommunikation erfolgt ausschließlich über Calendly.</p>
-          <p><strong className="text-foreground">Termin gebucht:</strong> Calendly-Termin wurde gesetzt.</p>
-          <p><strong className="text-foreground">Wahrgenommen:</strong> Termin tatsächlich gehalten — Calendly-Status = completed oder Interview wurde abgeschlossen.</p>
+          <p><strong className="text-foreground">Termin gebucht:</strong> nur alter Bewerbungsweg (Historie).</p>
+          <p><strong className="text-foreground">Wahrgenommen:</strong> nur alter Bewerbungsweg (Historie).</p>
           <p><strong className="text-foreground">No-Show:</strong> Termin gebucht, aber nicht erschienen.</p>
           <p><strong className="text-foreground">Angenommen / Abgelehnt:</strong> Finale Bewertung nach Interview.</p>
           <p><strong className="text-foreground">Registriert:</strong> Bewerber hat ein Profil angelegt.</p>

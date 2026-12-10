@@ -49,3 +49,4 @@
 - Applicant tabs on /admin/bewerbungen come only from src/lib/applicant-funnel.ts (recorded login via profiles.last_seen_at, contract, ID, manual approval); an account alone never counts as "Portal betreten". Why: tabs must reflect real events, old Calendly/interview phases stay as history only.
 
 - Only one application path exists: every landing submission creates the portal account immediately (applications.ts forces mail mode); Calendly, interview and Fragen-Strecke routes only redirect to /login or /admin. Why: maximum conversion, no extra step before the portal.
+- Startauftrag: tenants.start_task_template_id is assigned once on manual activation (src/lib/start-task.ts decides, portal-notify.server.ts assigns) and the activation SMS/mail link to that assignment. Why: new employees start without searching and are never double-assigned.

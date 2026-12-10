@@ -12,6 +12,7 @@ export const Route = createFileRoute("/admin/tenants")({
 });
 
 import { visibleInArchive } from "@/lib/archive";
+import { StartTaskSettings } from "@/components/admin/StartTaskSettings";
 import { setPortalArchive } from "@/lib/archive.functions";
 import { useState, useRef, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -741,6 +742,8 @@ function AdminTenantsPage() {
           </DialogContent>
         </Dialog>
       </div>
+
+      <StartTaskSettings />
 
       {tenants.length === 0 ? (
         <EmptyState icon={Globe} title={showArchive ? "Archiv ist leer" : "Keine Domains"} description="Füge deine erste Domain hinzu, um Landing Pages zu verwalten." actionLabel="Domain hinzufügen" onAction={() => setDialogOpen(true)} />

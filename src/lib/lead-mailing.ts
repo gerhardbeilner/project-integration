@@ -8,7 +8,7 @@ export const DEFAULT_LEAD_BODY = `Guten Tag {Vorname} {Nachname},
 
 vielen Dank für Ihre Bewerbung über Indeed. Wir freuen uns, Ihnen mitzuteilen, dass Sie in die engere Auswahl aufgenommen wurden.
 
-Bitte registrieren Sie sich auf unserer Website {Homepage} und wählen Sie anschließend über Calendly einen Termin für Ihr Interview: {Calendly}
+Ihr Zugang zum Mitarbeiter-Portal ist vorbereitet. Hier geht es direkt los: {Portal}
 
 Bei Fragen antworten Sie einfach auf diese E-Mail.
 
@@ -32,7 +32,7 @@ export const DEFAULT_POOL_BODY = `Guten Tag {Vorname} {Nachname},
 
 vielen Dank für Ihre Bewerbung. Wir freuen uns, Ihnen mitzuteilen, dass Sie in die engere Auswahl aufgenommen wurden.
 
-Bitte registrieren Sie sich auf unserer Website {Homepage} und wählen Sie anschließend einen Termin für Ihr Gespräch: {Calendly}
+Ihr Zugang zum Mitarbeiter-Portal ist vorbereitet. Hier geht es direkt los: {Portal}
 
 Bei Fragen antworten Sie einfach auf diese E-Mail.
 
@@ -118,11 +118,11 @@ export function parseLeadCsv(text: string): { rows: LeadRow[]; invalid: number; 
 }
 
 export type TemplateVars = {
-  Vorname?: string; Nachname?: string; Firma?: string; Homepage?: string; Calendly?: string; Absender?: string;
+  Vorname?: string; Nachname?: string; Firma?: string; Homepage?: string; Calendly?: string; Portal?: string; Absender?: string;
 };
 
 export function renderLeadTemplate(tpl: string, vars: TemplateVars): string {
-  return tpl.replace(/\{(Vorname|Nachname|Firma|Homepage|Calendly|Absender)\}/g, (_, k: keyof TemplateVars) => (vars[k] ?? "").trim())
+  return tpl.replace(/\{(Vorname|Nachname|Firma|Homepage|Calendly|Portal|Absender)\}/g, (_, k: keyof TemplateVars) => (vars[k] ?? "").trim())
     .replace(/[ \t]+,/g, ",").replace(/Guten Tag ,/g, "Guten Tag,");
 }
 

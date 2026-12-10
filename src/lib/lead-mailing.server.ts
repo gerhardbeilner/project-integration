@@ -166,7 +166,7 @@ export async function runLeadMailingCycle(now = new Date(), opts: { manual?: boo
       const lead = unique[i];
       const vars = {
         Vorname: lead.first_name ?? "", Nachname: lead.last_name ?? "",
-        Firma: tenant?.name ?? "", Homepage: s.homepage_url ?? "", Calendly: s.calendly_url ?? "",
+        Firma: tenant?.name ?? "", Homepage: s.homepage_url ?? "", Calendly: s.calendly_url ?? "", Portal: s.calendly_url ?? "",
         Absender: s.sender_name ?? "",
       };
       const subject = renderLeadTemplate(s.subject || (s.tenant_id ? DEFAULT_LEAD_SUBJECT : DEFAULT_POOL_SUBJECT), vars);

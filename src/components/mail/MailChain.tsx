@@ -22,7 +22,7 @@ type Props = {
 /**
  * Feste 4er-Kette (Bewerbung · Termin · Erinnerung · Zusage) pro Bewerber.
  * Rein lesend: Der eigene Mailversand ist komplett deaktiviert —
- * Terminbestätigung, Erinnerungen und SMS kommen ausschließlich von Calendly.
+ * Alter Bewerbungsweg: Termin-Mails wurden früher über Calendly verschickt.
  * Die Historie bleibt sichtbar, damit alte Vorgänge nachvollziehbar bleiben.
  */
 export function MailChain({ applicantName, events, expected, nextStep }: Props) {
@@ -86,9 +86,9 @@ export function MailChain({ applicantName, events, expected, nextStep }: Props) 
       </DialogTrigger>
       <span
         className="text-[10px] truncate max-w-[320px] text-muted-foreground"
-        title="Der eigene Mailversand ist deaktiviert. Terminbestätigung, Erinnerungen und SMS kommen von Calendly."
+        title="Alter Bewerbungsweg: Termin-Mails wurden früher über Calendly verschickt."
       >
-        ✉ Eigener Versand aus — Termin-Mails kommen von Calendly
+        ✉ Alter Termin-Weg (Historie)
       </span>
       </div>
       <DialogContent className="max-w-2xl">
@@ -102,7 +102,7 @@ export function MailChain({ applicantName, events, expected, nextStep }: Props) 
         <div className="rounded-md border border-sky-300/60 bg-sky-50 dark:bg-sky-950/30 px-3 py-2">
           <p className="text-xs text-sky-800 dark:text-sky-200">
             Der eigene Mailversand ist deaktiviert. Terminbestätigung, Erinnerungen und SMS
-            kommen ausschließlich von Calendly — hier ist nichts mehr zu versenden.
+            gehörten zum alten Weg — hier ist nichts mehr zu versenden.
           </p>
         </div>
 

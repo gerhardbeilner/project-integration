@@ -120,7 +120,7 @@ export function EmailRetryQueuePanel() {
               Warteschlange · Nachversand (deaktiviert)
             </h3>
             <p className="text-xs text-muted-foreground max-w-2xl mt-1">
-              Der eigene Mailversand ist komplett abgeschaltet — Termin-Mails und SMS kommen von Calendly.
+              Alte Termin-Mails werden nicht mehr nachgesendet; neue Bewerber bekommen Zugangsdaten automatisch per Mail und SMS.
               Diese Liste zeigt nur noch Altlasten aus der Zeit davor; nachsenden kann hier nichts mehr.
               Einträge kannst du als „Erledigt" abhaken.
             </p>

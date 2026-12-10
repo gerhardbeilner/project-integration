@@ -243,7 +243,9 @@ function AdminMitarbeiterPage() {
       if (error) throw error;
       toast.success(status === "angenommen" ? "Mitarbeiter freigeschaltet" : "Status aktualisiert");
       if (status === "angenommen") {
-        notifyEmployeeActivated({ data: { user_id: userId } }).catch((e) => console.warn("Willkommens-Nachricht fehlgeschlagen", e));
+        notifyEmployeeActivated({ data: { user_id: userId } })
+          .then((r: any) => { if (r?.startTask === "none") toast.info("Für diese Firma ist kein Startauftrag festgelegt (Firmen → Startauftrag)."); })
+          .catch((e) => console.warn("Willkommens-Nachricht fehlgeschlagen", e));
       }
     } catch (e: any) {
       toast.error(e?.message ?? "Fehler");
