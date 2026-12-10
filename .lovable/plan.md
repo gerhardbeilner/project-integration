@@ -16,15 +16,13 @@
 - Alte Interview-/Termin-/Fragen-Seiten bleiben nur als Weiterleitung zum Login.
 - Alte Daten in der Datenbank bleiben, nur keine Anzeige/Nutzung mehr.
 
-## 3. Mitarbeiter-Portal – Conversion-Ideen
-- Dashboard als klare Checkliste „Noch 2 Schritte bis zu deinem ersten Auftrag" mit Fortschrittsbalken.
-- Vertrag: sofort sichtbar, 1 Klick unterschreiben; fehlende Firmendaten blockieren nie den Bewerber.
-- Ausweis: Upload direkt vom Handy (Kamera), klare Beispielbilder.
-- Nach Ausweis-Upload: Hinweis „Wir prüfen dich – meist innerhalb weniger Stunden" + SMS an dich (Admin), damit du schnell freischaltest.
-- Erinnerungen per SMS/Mail: 2 h, 24 h, 72 h nach Bewerbung ohne Login; 24 h ohne Vertrag; 24 h ohne Ausweis (8–21 Uhr).
-- Chat-Willkommensnachricht automatisch beim ersten Login („Hallo Max, ich bin dein Ansprechpartner …").
-- Verdienst-Vorschau auf dem Dashboard („Dein erster Auftrag: ca. XX €").
-- Mobile zuerst: alle Onboarding-Seiten auf Handy prüfen.
+## 3. Mitarbeiter-Portal
+- Startseite: klare Liste „Noch X Schritte bis zu deinem ersten Auftrag“ (Vertrag → Ausweis → Freischaltung) mit Fortschrittsbalken und je einem Knopf.
+- Ausweis: zusätzlich „Mit Handykamera fotografieren“ neben dem normalen Hochladen (Vorder- und Rückseite).
+- Erinnerungen: vorerst nicht erweitern. Erst prüfen, ob die vorhandenen Erinnerungen zuverlässig rausgehen, dann entscheiden.
+- Begrüßung im Chat gibt es schon (automatische Willkommensnachricht), bleibt so.
+- Verdienst-Vorschau entfällt.
+- Aufräumen im Mitarbeiter-Menü: alte Interview-/Termin-Hinweise aus Bewerberzeiten entfernen, falls noch sichtbar.
 
 ## 4. Zum Schluss
 - Neue Website pro Firma mit Animation „Bewerbung wird geprüft" (eigene Runde).
@@ -33,4 +31,5 @@
 ## Technische Details
 - Startauftrag: Feld `start_task_id` pro Tenant, beim Freischalten `task_assignments` anlegen (idempotent), Link in Freischaltungs-SMS.
 - Calendly: Spalten bleiben in der DB (additiv, nichts droppen), nur UI/Server-Code entfernen; `admin.calendly.tsx` und `calendly.functions.ts` entfernen, Typen unberührt.
-- Reminder-Stufen in `src/lib/portal-reminders.ts` erweitern, Tests ergänzen.
+- Kamera-Option: zweites Datei-Feld mit `capture="environment"` in der Ausweis-Seite und im Registrierungsschritt.
+- Schritt-Liste nutzt die vorhandene Stufenlogik aus `src/lib/applicant-funnel.ts`.
