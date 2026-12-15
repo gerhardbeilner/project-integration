@@ -50,3 +50,4 @@
 
 - Only one application path exists: every landing submission creates the portal account immediately (applications.ts forces mail mode); Calendly, interview and Fragen-Strecke routes only redirect to /login or /admin. Why: maximum conversion, no extra step before the portal.
 - Startauftrag: tenants.start_task_template_id is assigned once on manual activation (src/lib/start-task.ts decides, portal-notify.server.ts assigns) and the activation SMS/mail link to that assignment. Why: new employees start without searching and are never double-assigned.
+- Direct applicant imports use applicant-import.functions/server with admin authorization, confirmed contact permission and one contact per invocation; portal_import rows never enter legacy lead mailing, and existing applications/accounts stay unchanged. Why: bounded sends without duplicate welcomes or password resets.

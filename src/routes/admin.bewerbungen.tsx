@@ -36,6 +36,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePagination } from "@/hooks/use-pagination";
 import { PaginationBar } from "@/components/PaginationBar";
+import { ApplicantImportDialog } from "@/components/admin/ApplicantImportDialog";
 
 /**
  * Bewerbungen — nur applications (Funnel bis Registrierung).
@@ -544,6 +545,7 @@ function AdminBewerbungenPage() {
             </p>
           </div>
         </div>
+        <ApplicantImportDialog tenants={tenants} onImported={loadData} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1.5 shrink-0 h-11" aria-label="CSV exportieren" title="CSV exportieren">
