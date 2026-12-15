@@ -15,7 +15,6 @@ type NavItem = {
   icon: typeof LayoutGrid;
   end?: boolean;
   badgeKey?: BadgeKey;
-  callerOnly?: boolean;
 };
 type NavGroup = { label: string; items: NavItem[] };
 
@@ -29,11 +28,10 @@ const navGroups: NavGroup[] = [
       { title: "Bewerbungen", url: "/admin/bewerbungen", icon: Users, badgeKey: "newApplications" },
       { title: "Mitarbeiter", url: "/admin/mitarbeiter", icon: Users },
       { title: "Mitarbeiter-Termine", url: "/admin/appointments", icon: CalendarDays },
-      { title: "Onboarding-FAQ", url: "/admin/faq", icon: ClipboardList },
     ],
   },
   {
-    label: "Auftragszuweisung",
+    label: "Aufträge",
     items: [
       { title: "Auftrags-Übersicht", url: "/admin/tasks", icon: ClipboardList },
       { title: "Prüfungen", url: "/admin/reviews", icon: CheckSquare },
@@ -44,43 +42,29 @@ const navGroups: NavGroup[] = [
     label: "Kommunikation",
     items: [
       { title: "Chat", url: "/admin/chat", icon: MessageCircle, badgeKey: "unreadChat" },
-      { title: "SMS", url: "/admin/sms", icon: Phone },
-      { title: "Lead-Mailing", url: "/admin/lead-mailing", icon: Upload },
       { title: "Postfach", url: "/admin/postfach", icon: MessageCircle },
-      { title: "Automatische Nachrichten", url: "/admin/automatische-mails", icon: ShieldCheck },
-      { title: "Anruf-Liste", url: "/admin/anrufe", icon: PhoneCall, callerOnly: true },
-      { title: "WebID-Simulation", url: "/admin/webid-sim", icon: ShieldCheck },
+      { title: "WhatsApp-Support", url: "/admin/whatsapp", icon: MessageCircle },
+      { title: "WebID", url: "/admin/webid-sim", icon: ShieldCheck },
     ],
   },
   {
-    label: "Finanzen & Auswertung",
+    label: "Finanzen",
     items: [
       { title: "Transaktionen", url: "/admin/transactions", icon: Wallet },
-      { title: "Statistiken", url: "/admin/statistiken", icon: BarChart3 },
     ],
   },
 ];
-
-// Caller sehen nur diese Seiten (Daten zusätzlich per Datenbank-Regeln auf grün markierte Personen begrenzt).
-export const CALLER_PATHS = ["/admin/anrufe", "/admin/bewerbungen", "/admin/mitarbeiter", "/admin/chat", "/admin/postfach"];
-const callerAllowed = (path: string) => CALLER_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
 // Einstellungen liegen fest am unteren Rand der Sidebar.
 const settingsItem: NavItem = { title: "Einstellungen", url: "/admin/settings", icon: Settings, end: true };
 
 export default function AdminLayout() {
-  const { user, isAdmin, isCaller, canAccessAdmin, loading, signOut } = useAuth();
+  const { user, isAdmin, loading, signOut } = useAuth();
   const badges = useAdminBadges();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-
-  // Admin-Only: Mitarbeiter-Admin-Unterkonten sind deaktiviert (nur Hauptadmin erlaubt).
   useEffect(() => {
-    if (!loading && !user) navigate("/login");
-    if (!loading && user && !canAccessAdmin) navigate("/dashboard");
-    if (!loading && user && canAccessAdmin && !isAdmin && !isCaller) navigate("/login");
-    if (!loading && user && !isAdmin && isCaller && !callerAllowed(pathname)) navigate("/admin/anrufe");
-  }, [user, isAdmin, isCaller, canAccessAdmin, loading, pathname, navigate]);
+    if (!loading && (!user || !isAdmin)) navigate("/login");
+  }, [user, isAdmin, loading, navigate]);
 
   if (loading) {
     return (
@@ -93,19 +77,12 @@ export default function AdminLayout() {
     );
   }
 
-  const callerOnly = !isAdmin && isCaller;
-  if (!user || !canAccessAdmin || (!isAdmin && !isCaller)) return null;
-  if (callerOnly && !callerAllowed(pathname)) return null;
-
-  const groups: GlassNavGroup[] = callerOnly ? [{
-    label: "Caller",
-    items: CALLER_PATHS.map((url) => navGroups.flatMap((g) => g.items).find((i) => i.url === url)!)
-      .map((i) => ({ ...i, badge: 0 })),
-  }] : [
+  if (!user || !isAdmin) return null;
+  const groups: GlassNavGroup[] = [
     { items: [{ ...dashboardItem }] },
     ...navGroups.map((g): GlassNavGroup => ({
       label: g.label,
-      items: g.items.filter((i) => !i.callerOnly).map((i) => ({ ...i, badge: i.badgeKey ? badges[i.badgeKey] : 0 })),
+      items: g.items.map((i) => ({ ...i, badge: i.badgeKey ? badges[i.badgeKey] : 0 })),
     })),
   ];
 
@@ -121,7 +98,7 @@ export default function AdminLayout() {
       <GlassSidebar
         brand={brand}
         groups={groups}
-        footer={callerOnly ? undefined : (
+        footer={(
           <a href="/admin/settings" className="glass-nav-link">
             <Settings className="h-4 w-4 shrink-0" />
             <span className="truncate">{settingsItem.title}</span>
@@ -131,7 +108,7 @@ export default function AdminLayout() {
       <header className="portal-header sticky top-0 z-30 px-3 sm:px-6 pt-3">
         <div className="glass-panel rounded-2xl sm:rounded-full min-h-16 grid grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:flex items-center gap-1 sm:gap-3 px-2 sm:px-4">
           <GlassMobileMenuButton />
-          <span className="hidden sm:inline text-sm font-medium truncate">{callerOnly ? "Willkommen, Caller" : "Willkommen, Admin"}</span>
+          <span className="hidden sm:inline text-sm font-medium truncate">Willkommen, Admin</span>
           <Button
             variant="ghost"
             onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
@@ -159,7 +136,7 @@ export default function AdminLayout() {
       <main className="portal-content flex-1 min-w-0 pb-10">
         <Outlet />
       </main>
-      {!callerOnly && <AdminCommandPalette />}
+      <AdminCommandPalette />
     </div>
   );
 }

@@ -192,7 +192,7 @@ function LoginPage() {
         return;
       }
 
-      if (!isAdminUser && !isCallerUser && tenant && profile && profile.tenant_id && profile.tenant_id !== tenant.id) {
+      if (!isAdminUser && tenant && profile && profile.tenant_id && profile.tenant_id !== tenant.id) {
         await supabase.auth.signOut();
         setAuthError("Bitte melde dich über deine Unternehmensseite an.");
         toast({ title: "Fehler", description: "Bitte melde dich über deine Unternehmensseite an.", variant: "destructive" });
@@ -203,12 +203,9 @@ function LoginPage() {
         navigate("/admin");
         return;
       }
-      if (isCallerUser) {
-        navigate("/admin/anrufe");
-        return;
-      }
-      if (isStaffUser) {
-        navigate("/admin/tasks");
+      if (isCallerUser || isStaffUser) {
+        await supabase.auth.signOut();
+        setAuthError("Dieser Verwaltungszugang ist nicht mehr aktiv.");
         return;
       }
     }

@@ -17,6 +17,7 @@
  *   *   /*                       → Proxy
  */
 
+import { webidApexRedirect } from "./redirect";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 
@@ -314,6 +315,10 @@ async function handle(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const hostHeader = (req.headers.get("host") || "").split(":")[0].toLowerCase();
   const clientIp = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "unknown";
+
+  // The old apex is a redirect, never an identity proxy or a portal.
+  const apexRedirect = webidApexRedirect(hostHeader);
+  if (apexRedirect) return Response.redirect(apexRedirect, 301);
 
   // Interne Endpunkte
   if (url.pathname === "/_health") return new Response("ok", { headers: { "content-type": "text/plain" } });

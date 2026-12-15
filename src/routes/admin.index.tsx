@@ -42,7 +42,6 @@ function AdminDashboardPage() {
     { label: "Aufgaben zur Prüfung", value: pendingReviews, icon: ClipboardList, path: "/admin/tasks", highlight: pendingReviews > 0 },
     { label: "Mitarbeiter-Termine", value: totalEmployeeBookings, icon: CalendarDays, path: "/admin/appointments", highlight: totalEmployeeBookings > 0 },
     { label: "Mitarbeiter", value: activeEmployees, icon: FileText, path: "/admin/mitarbeiter", highlight: false },
-    { label: "Statistik", value: profiles.length, icon: FileText, path: "/admin/statistiken", highlight: false },
   ];
 
   return (

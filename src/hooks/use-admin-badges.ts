@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { getAdminTodos } from "@/lib/admin-todo.functions";
 
 export interface AdminBadges {
   unreadChat: number;
@@ -38,7 +37,7 @@ export function useAdminBadges(): AdminBadges {
           .not("message", "ilike", "🤖 KI Eskalation%");
         return res.count ?? 0;
       })();
-      const [openChats, kycRes, appRes, todosRes] = await Promise.all([
+      const [openChats, kycRes, appRes] = await Promise.all([
         openChatsPromise.catch(() => 0),
         supabase
           .from("kyc_verifications")
@@ -48,14 +47,13 @@ export function useAdminBadges(): AdminBadges {
           .from("applications")
           .select("id", { count: "exact", head: true })
           .eq("status", "neu"),
-        getAdminTodos().catch(() => ({ items: [], totalBlocking: 0, totalWarnings: 0 })),
       ]);
       if (cancelled) return;
       setBadges({
         unreadChat: openChats,
         pendingKyc: kycRes.count ?? 0,
         newApplications: appRes.count ?? 0,
-        openTodos: todosRes.totalBlocking ?? 0,
+        openTodos: 0,
       });
     };
 

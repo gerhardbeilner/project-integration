@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/appointments")({
+  head: () => ({ meta: [{ title: "Mitarbeiter-Termine – Admin-Portal" }, { name: "description", content: "Mitarbeiter-Termine verwalten." }, { property: "og:title", content: "Mitarbeiter-Termine – Admin-Portal" }, { property: "og:description", content: "Buchungen und Aufträge verwalten." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminAppointmentsPage,
 });
 
@@ -23,7 +24,6 @@ import {
 import { format, startOfToday, isSameDay } from "date-fns";
 import { de } from "date-fns/locale";
 import { AssignmentIndividualData } from "@/components/AssignmentIndividualData";
-import { planAutoAssignments, runAutoAssignments, missedSlots } from "@/lib/auto-assign";
 import { useNavigate } from "@/lib/router-compat";
 
 const BOOKING_STATUSES = [
@@ -48,7 +48,6 @@ function AdminAppointmentsPage() {
   const [filterStatus, setFilterStatus] = useState("alle");
   const [assignBookingId, setAssignBookingId] = useState<string | null>(null);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState("");
-  const [autoRunning, setAutoRunning] = useState(false);
 
   const [showCreate, setShowCreate] = useState(false);
   const [createUserId, setCreateUserId] = useState("");
@@ -284,59 +283,6 @@ function AdminAppointmentsPage() {
       });
   }, [allBookings, profiles, assignments, templates, filterStatus]);
 
-  const autoPlan = useMemo(() => {
-    const now = Date.now();
-    const upcoming = enrichedBookings
-      .filter((b) => b.status !== "storniert" && b.status !== "cancelled")
-      .filter((b) => new Date(`${b.booking_date}T${b.booking_time}`).getTime() >= now)
-      .map((b) => ({
-        id: b.id,
-        userId: b.user_id ?? null,
-        assignmentId: b.assignment_id ?? null,
-        dateStr: b.booking_date as string,
-        timeStr: (b.booking_time as string)?.slice(0, 5) ?? "",
-      }));
-    return planAutoAssignments(upcoming, assignments as any[], templates as any[]);
-  }, [enrichedBookings, assignments, templates]);
-
-  const missedPlan = useMemo(() => {
-    const slots = missedSlots(enrichedBookings as any[], new Date(), 7).map((b: any) => ({
-      id: b.id,
-      userId: b.user_id ?? null,
-      assignmentId: b.assignment_id ?? null,
-      dateStr: b.booking_date as string,
-      timeStr: (b.booking_time as string)?.slice(0, 5) ?? "",
-    }));
-    return planAutoAssignments(slots, assignments as any[], templates as any[]);
-  }, [enrichedBookings, assignments, templates]);
-
-  const handleMissedAssign = async () => {
-    if (missedPlan.length === 0) return;
-    if (!window.confirm(`${missedPlan.length} Termine der letzten 7 Tage ohne Auftrag jetzt zuweisen?`)) return;
-    setAutoRunning(true);
-    const { created, failed } = await runAutoAssignments(missedPlan);
-    setAutoRunning(false);
-    toast({
-      title: created > 0 ? `${created} verpasste Aufträge zugewiesen` : "Keine Zuweisung möglich",
-      description: failed > 0 ? `${failed} fehlgeschlagen` : undefined,
-      variant: created === 0 ? "destructive" : undefined,
-    });
-    await loadData();
-  };
-
-  const handleAutoAssign = async () => {
-    if (autoPlan.length === 0) return;
-    setAutoRunning(true);
-    const { created, failed } = await runAutoAssignments(autoPlan);
-    setAutoRunning(false);
-    toast({
-      title: created > 0 ? `${created} Aufträge zugewiesen` : "Keine Zuweisung möglich",
-      description: failed > 0 ? `${failed} fehlgeschlagen` : undefined,
-      variant: created === 0 ? "destructive" : undefined,
-    });
-    await loadData();
-  };
-
   if (loading) return <div className="p-5 space-y-4"><div className="h-6 w-32 bg-muted rounded animate-pulse" /><div className="h-64 bg-muted/50 rounded-xl border animate-pulse" /></div>;
 
   return (
@@ -349,25 +295,6 @@ function AdminAppointmentsPage() {
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5"
-            disabled={autoRunning || autoPlan.length === 0}
-            onClick={handleAutoAssign}
-          >
-            {autoRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
-            Automatisch zuweisen{autoPlan.length > 0 ? ` (${autoPlan.length})` : ""}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5"
-            disabled={autoRunning || missedPlan.length === 0}
-            onClick={handleMissedAssign}
-          >
-            Verpasste Zuweisungen nachholen{missedPlan.length > 0 ? ` (${missedPlan.length})` : ""}
-          </Button>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="h-8 w-[140px] text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>

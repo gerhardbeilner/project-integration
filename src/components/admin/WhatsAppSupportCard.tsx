@@ -54,8 +54,7 @@ export function WhatsAppSupportCard() {
           <MessageCircle className="h-4 w-4" /> WhatsApp-Support
         </CardTitle>
         <CardDescription>
-          Button „Probleme, Fragen?" unten links — sichtbar auf der Bewerbungsseite, im
-          Bewerbungsgespräch, bei der Registrierung und im Mitarbeiterportal.
+          Allgemeiner Kontakt für Seiten ohne eigenen Firmen-Support. Der Button „Probleme, Fragen?“ erscheint unten links im Portal.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 max-w-md">

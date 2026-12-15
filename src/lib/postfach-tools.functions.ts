@@ -6,12 +6,11 @@ import { normalizeMailAddress } from "@/lib/lead-mailing";
 import { getStandardContractTemplate } from "@/lib/contract-templates";
 import { formatGermanDate, resolveContractPlaceholders } from "@/lib/contract-utils";
 
-async function requireRole(ctx: { supabase: any; userId: string }, allowCaller = false) {
+async function requireRole(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
   if (error) throw new Error(error.message);
   const roles = (data ?? []).map((r: any) => String(r.role));
   if (roles.includes("admin")) return "admin" as const;
-  if (allowCaller && roles.includes("caller")) return "caller" as const;
   throw new Error("Nicht autorisiert");
 }
 
@@ -19,7 +18,7 @@ async function requireRole(ctx: { supabase: any; userId: string }, allowCaller =
 export const listMailFolders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireRole(context, true);
+    await requireRole(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
     const [{ data: folders, error: fErr }, { data: links, error: lErr }] = await Promise.all([
@@ -95,7 +94,7 @@ export const assignThreadFolder = createServerFn({ method: "POST" })
 export const listReplySnippets = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireRole(context, true);
+    await requireRole(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await (supabaseAdmin as any)
       .from("reply_snippets").select("id, name, body, sort").order("sort").order("created_at");
@@ -140,7 +139,7 @@ export const getContactMemory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ peerKey: z.string().min(2).max(200) }).parse(i))
   .handler(async ({ data, context }) => {
-    await requireRole(context, true);
+    await requireRole(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await (supabaseAdmin as any).from("contact_memories").select("summary, updated_at").eq("peer_key", data.peerKey.toLowerCase()).maybeSingle();
     return { summary: (row?.summary as string) ?? "", updatedAt: (row?.updated_at as string) ?? null };

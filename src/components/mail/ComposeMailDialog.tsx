@@ -167,7 +167,7 @@ export function ComposeMailDialog({ open, onOpenChange, profileId, userId, appli
                 ))}
               </select>
               {senders.length > 0 && !senders.some((s) => s.sender_email) && (
-                <p className="text-xs text-destructive">Noch keine Absender-Adresse hinterlegt. <a href="/admin/lead-mailing" className="underline">Zu Lead-Mailing</a></p>
+                <p className="text-xs text-destructive">Noch keine Absender-Adresse hinterlegt. <a href="/admin/tenants" className="underline">Zu Firmen & Domains</a></p>
               )}
               <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setShowAll((v) => !v)}>
                 {showAll ? "Nur eingerichtete Firmen" : "Alle Firmen anzeigen"}

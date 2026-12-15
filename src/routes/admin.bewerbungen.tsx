@@ -49,6 +49,8 @@ type ProfileInfo = {
   contractSigned: boolean;
 } | null;
 
+const FUNNEL_LABEL: Record<FunnelStage,string> = {kein_konto:"Portal-Konto fehlt",nicht_betreten:"Portal noch nicht betreten",onboarding_offen:"Onboarding offen",bereit:"Bereit zur Freischaltung",freigeschaltet:"Freigeschaltet",abgelehnt:"Abgelehnt"};
+
 type Phase =
   | "termin_offen" | "termin_gebucht" | "abgesagt" | "no_show"
   | "interview_laeuft"
@@ -354,6 +356,10 @@ function AdminBewerbungenPage() {
         source: resolveSource(a),
         createdAt: a.created_at,
         hasProfile: !!prof,
+        hasLegacyHistory: Boolean(a.scheduled_at || a.interview_started_at || a.interview_completed_at || a.interview_recommendation || bk),
+        lastSeenAt: p?.last_seen_at ?? null,
+        contractSigned: !!p?.contract_signed_at,
+        idSubmitted: Boolean(p?.user_id && kycByUid.get(p.user_id) && !["nicht_gestartet","abgelehnt"].includes(kycByUid.get(p.user_id)!)),
       };
 
     }).sort((a, b) => (b.lastActivity || "").localeCompare(a.lastActivity || ""));
@@ -541,7 +547,7 @@ function AdminBewerbungenPage() {
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl font-heading font-bold">Bewerbungen</h1>
             <p className="text-sm text-muted-foreground">
-              Alle Bewerber im Funnel — bis zur Registrierung als Mitarbeiter.
+              Bewerbung → Portalzugang → Vertrag und Ausweis → manuelle Freischaltung.
             </p>
           </div>
         </div>
@@ -636,7 +642,7 @@ function AdminBewerbungenPage() {
                     <th className="text-left px-4 py-2.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Name</th>
                     <th className="text-left px-4 py-2.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Rufnummer</th>
                     <th className="text-left px-4 py-2.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">E-Mail</th>
-                    <th className="text-left px-4 py-2.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Vermittlung → Fasttrack</th>
+                    <th className="text-left px-4 py-2.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Firma / Herkunft</th>
                     <th className="text-left px-4 py-3 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Fortschritt</th>
                     <th className="text-left px-4 py-2.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Eingegangen</th>
                     <th className="px-4 py-2.5"></th>
@@ -653,9 +659,8 @@ function AdminBewerbungenPage() {
                         <td className="px-4 py-3 font-medium">
                           <div className="flex items-center gap-2">{r.name}<ContactMarkerPicker appId={r.id} /><MailStatusBadge msg={mailById[r.id]} /></div>
                           <div className="text-[10px] text-muted-foreground font-normal mt-0.5 flex flex-wrap items-center gap-1">
-                            <span className={`inline-block px-1.5 py-0.5 rounded ${PHASE_COLOR[r.phase]}`}>
-                              {meta?.emoji} {meta?.label}
-                            </span>
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{FUNNEL_LABEL[r.stage]}</span>
+                            {r.hasLegacyHistory && <span className="text-muted-foreground">Historie: {meta?.label}</span>}
                           </div>
                         </td>
 
@@ -672,34 +677,19 @@ function AdminBewerbungenPage() {
                           ) : "—"}
                         </td>
                         <td className="px-4 py-3">
-                          <StageTimeline stages={phaseToStages(r.phase)} />
+                          <StageTimeline stages={[
+                            {key:'account',label:'Konto',state:r.hasProfile?'done':'current'},
+                            {key:'portal',label:'Portal betreten',state:r.lastSeenAt?'done':r.hasProfile?'current':'todo'},
+                            {key:'contract',label:'Vertrag',state:r.contractSigned?'done':r.lastSeenAt?'current':'todo'},
+                            {key:'id',label:'Ausweis',state:r.idSubmitted?'done':r.lastSeenAt?'current':'todo'},
+                            {key:'active',label:'Freigeschaltet',state:r.stage==='freigeschaltet'?'done':r.stage==='bereit'?'current':r.stage==='abgelehnt'?'failed':'todo'},
+                          ]} />
                         </td>
                         <td className="px-4 py-2.5 text-xs text-muted-foreground tabular-nums">
                           {r.createdAt ? new Date(r.createdAt).toLocaleDateString("de-DE") : "—"}
                         </td>
                         <td className="px-4 py-2.5 text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            {tab === "zusage" && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-7 gap-1.5 text-xs"
-                                onClick={() => {
-                                  const digits = (r.phone || "").replace(/[^\d]/g, "").replace(/^0/, "49");
-                                  const link = `${window.location.origin}/register${r.email && r.email !== "—" ? `?email=${encodeURIComponent(r.email)}` : ""}`;
-                                  const text = `Hallo ${r.name?.split(" ")[0] ?? ""}, herzlichen Glückwunsch zur Zusage! Hier geht es in 2 Minuten weiter zur Registrierung: ${link}`;
-                                  window.open(
-                                    digits
-                                      ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
-                                      : `https://wa.me/?text=${encodeURIComponent(text)}`,
-                                    "_blank",
-                                    "noopener",
-                                  );
-                                }}
-                              >
-                                Per WhatsApp nachfassen
-                              </Button>
-                            )}
                             {r.email && (
                               <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="E-Mail senden" title="E-Mail senden" onClick={() => setMailAppId(r.id)}>
                                 <Mail className="h-3.5 w-3.5" />

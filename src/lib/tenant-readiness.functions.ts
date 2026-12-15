@@ -43,12 +43,8 @@ export type TenantReadiness = {
 
 const CORE_MAIL_FIELDS: Array<[string, string]> = [
   ["application_received_subject", "Bewerbung eingegangen"],
-  ["booking_confirmation_subject", "Terminbestätigung"],
-  ["reminder_appointment_subject", "Terminerinnerung"],
-  ["reminder_app_no_booking_subject", "Kein Termin gebucht"],
-  ["reminder_app_no_show_subject", "No-Show"],
-  ["welcome_email_subject", "Zusage / Einladung ins Portal"],
-  ["reminder_app_registration_subject", "Registrierung unvollständig"],
+  ["welcome_email_subject", "Portalzugang"],
+  ["reminder_app_registration_subject", "Onboarding-Erinnerung"],
 ];
 
 function ok(check: Omit<ReadinessCheck, "severity">): ReadinessCheck {
@@ -106,14 +102,14 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
       const published = myLandings.filter((l: any) => l.is_published);
       checks.push(
         published.length
-          ? ok({ key: "landing", group: "Auftritt", label: "Landingpage veröffentlicht", detail: `${published.length} veröffentlicht (${published.map((l: any) => l.domain || l.slug).join(", ")})`, href: "/admin/landing-generator" })
+          ? ok({ key: "landing", group: "Auftritt", label: "Landingpage veröffentlicht", detail: `${published.length} veröffentlicht (${published.map((l: any) => l.domain || l.slug).join(", ")})`, href: "/admin/infrastructure" })
           : {
               key: "landing",
               group: "Auftritt",
               label: "Landingpage veröffentlicht",
               detail: myLandings.length ? "Seite(n) vorhanden, aber keine davon ist veröffentlicht." : "Für diese Domain existiert keine Landingpage.",
               severity: "block",
-              href: "/admin/landing-generator",
+              href: "/admin/infrastructure",
             },
       );
       checks.push(
@@ -128,98 +124,18 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
               href: "/admin/tenants",
             },
       );
-      const brokerLandings = myLandings.filter((l: any) => l.flow_type === "broker");
-      if (brokerLandings.length) {
-        const linked = brokerLandings.filter((l: any) => l.linked_fasttrack_landing_id);
-        checks.push(
-          linked.length === brokerLandings.length
-            ? ok({ key: "broker_link", group: "Auftritt", label: "Vermittlung verknüpft", detail: "Jede Vermittlungsseite zeigt auf eine Fast-Track-Seite.", href: "/admin/landing-generator" })
-            : {
-                key: "broker_link",
-                group: "Auftritt",
-                label: "Vermittlung verknüpft",
-                detail: `${brokerLandings.length - linked.length} Vermittlungsseite(n) ohne verknüpfte Fast-Track-Seite — Bewerber landen im Nichts.`,
-                severity: "block",
-                href: "/admin/landing-generator",
-              },
-        );
-      }
-
-      // ---------- Termine ----------
-      const activeSchedules = mySchedules.filter((s: any) => s.active !== false);
-      const withRules = activeSchedules.filter((s: any) => (rulesBySchedule[String(s.id)] ?? 0) > 0);
-      const needsInternalBooking = myLandings.some((l: any) => l.booking_mode !== "calendly");
-      if (needsInternalBooking || activeSchedules.length) {
-        checks.push(
-          withRules.length
-            ? ok({ key: "schedule", group: "Termine", label: "Terminkalender aktiv", detail: `${withRules.length} Kalender mit Verfügbarkeiten.`, href: "/admin/verfuegbarkeit" })
-            : {
-                key: "schedule",
-                group: "Termine",
-                label: "Terminkalender aktiv",
-                detail: activeSchedules.length
-                  ? "Kalender vorhanden, aber ohne Verfügbarkeitsregeln — Bewerber sehen keine Termine."
-                  : "Kein aktiver Terminkalender angelegt.",
-                severity: "block",
-                href: "/admin/verfuegbarkeit",
-              },
-        );
-        const badTz = activeSchedules.filter((s: any) => s.timezone !== "Europe/Berlin");
-        checks.push(
-          badTz.length === 0
-            ? ok({ key: "schedule_tz", group: "Termine", label: "Zeitzone Europe/Berlin", detail: "Alle Kalender laufen in deutscher Zeit.", href: "/admin/verfuegbarkeit" })
-            : {
-                key: "schedule_tz",
-                group: "Termine",
-                label: "Zeitzone Europe/Berlin",
-                detail: `${badTz.length} Kalender mit abweichender Zeitzone (${badTz.map((s: any) => s.timezone).join(", ")}) — Uhrzeiten in Mails weichen ab.`,
-                severity: "warn",
-                href: "/admin/verfuegbarkeit",
-              },
-        );
-      }
-      // ---------- Interview ----------
-      const promptSources = myLandings
-        .map((l: any) => l.interview_system_prompt)
-        .concat([t.ai_system_prompt])
-        .filter(Boolean) as string[];
-      const hasPrompt = promptSources.length > 0;
-      checks.push(
-        hasPrompt
-          ? ok({ key: "interview_prompt", group: "Interview", label: "Interview-Prompt gesetzt", detail: "Eigener Gesprächs-Prompt hinterlegt (sonst greift der Standard).", href: "/admin/ai-settings" })
-          : {
-              key: "interview_prompt",
-              group: "Interview",
-              label: "Interview-Prompt gesetzt",
-              detail: "Kein eigener Prompt — es greift der Standard-Prompt. Für die meisten Fälle in Ordnung.",
-              severity: "warn",
-              href: "/admin/ai-settings",
-            },
-      );
-      const stale = promptSources.filter((p) => /48\s*Stunden|48h/i.test(p));
-      if (stale.length) {
-        checks.push({
-          key: "interview_48h",
-          group: "Interview",
-          label: "Kein „48-Stunden“-Versprechen",
-          detail: "Im Prompt steht noch eine Rückmeldefrist von 48 Stunden — die Zusage kommt aber sofort. Bitte Satz entfernen.",
-          severity: "warn",
-          href: "/admin/ai-settings",
-        });
-      }
-
       // ---------- Mails ----------
       const missingMails = CORE_MAIL_FIELDS.filter(([field]) => !t[field]).map(([, label]) => label);
       checks.push(
         missingMails.length === 0
-          ? ok({ key: "mail_templates", group: "Mails", label: "Alle Kernvorlagen befüllt", detail: `${CORE_MAIL_FIELDS.length} Vorlagen vorhanden.`, href: "/admin/email-templates" })
+          ? ok({ key: "mail_templates", group: "Mails", label: "Alle Kernvorlagen befüllt", detail: `${CORE_MAIL_FIELDS.length} Vorlagen vorhanden.`, href: "/admin/tenants" })
           : {
               key: "mail_templates",
               group: "Mails",
               label: "Alle Kernvorlagen befüllt",
               detail: `Fehlt: ${missingMails.join(", ")} — hier greift der Standardtext ohne eigenes Branding.`,
               severity: "warn",
-              href: "/admin/email-templates",
+              href: "/admin/tenants",
             },
       );
 
@@ -234,19 +150,6 @@ export const getTenantReadiness = createServerFn({ method: "POST" })
               detail: "Es steht noch der Platzhalter „Teamleiter“ — Bewerber sehen keinen echten Namen.",
               severity: "warn",
               href: "/admin/tenants",
-            },
-      );
-      const missingContracts = allowed.filter((a) => !myTemplates.some((c: any) => c.employment_type === a));
-      checks.push(
-        missingContracts.length === 0
-          ? ok({ key: "contracts", group: "Onboarding", label: "Vertragsvorlagen komplett", detail: `Vorlagen für: ${allowed.join(", ")}`, href: "/admin/contracts" })
-          : {
-              key: "contracts",
-              group: "Onboarding",
-              label: "Vertragsvorlagen komplett",
-              detail: `Keine Vorlage für: ${missingContracts.join(", ")} — Bewerber mit dieser Vertragsart können nicht unterschreiben.`,
-              severity: "block",
-              href: "/admin/contracts",
             },
       );
       const missingCompany = [

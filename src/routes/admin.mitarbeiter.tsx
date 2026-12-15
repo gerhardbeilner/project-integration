@@ -50,7 +50,7 @@ export const Route = createFileRoute("/admin/mitarbeiter")({
 
 function AdminMitarbeiterPage() {
   const markers = useContactMarkers();
-  const { applications, profiles, kycList, adminUserIds, userEmails, loadingProfiles: loading, loadData } = useAdminData();
+  const { applications, profiles, kycList, assignments, adminUserIds, userEmails, loadingProfiles: loading, loadData } = useAdminData();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"alle" | "wartet" | "aktiv" | "abgelehnt">("alle");
@@ -61,10 +61,10 @@ function AdminMitarbeiterPage() {
   const [mailUserId, setMailUserId] = useState<string | null>(null);
   const runBulkDelete = useServerFn(bulkDeleteEmployees);
   // Nur für den CSV-Export: Mandantenname zur tenant_id.
-  const [tenants, setTenants] = useState<Array<{ id: string; name: string }>>([]);
+  const [tenants, setTenants] = useState<Array<{ id: string; name: string; start_task_template_id:string|null }>>([]);
   useEffect(() => {
-    supabase.from("tenants").select("id, name").is("archived_at", null).order("name").then(({ data }) => {
-      setTenants((data ?? []) as Array<{ id: string; name: string }>);
+    (supabase as any).from("tenants").select("id, name, start_task_template_id").is("archived_at", null).order("name").then(({ data }) => {
+      setTenants((data ?? []) as Array<{ id: string; name: string; start_task_template_id:string|null }>);
     });
   }, []);
 
@@ -99,6 +99,8 @@ function AdminMitarbeiterPage() {
           onboarding: p.onboarding_status as keyof typeof ONBOARDING_STATUS_CONFIG,
           createdAt: p.created_at,
           contractSigned: !!p.contract_signed_at,
+          startTaskConfigured: Boolean(tenants.find(t=>t.id===(p.tenant_id??app?.tenant_id))?.start_task_template_id),
+          hasStartAssignment: assignments.some(a => a.user_id === p.user_id && a.task_template_id === tenants.find(t=>t.id===(p.tenant_id??app?.tenant_id))?.start_task_template_id),
           idUploaded: !!(
             kyc?.id_front_url || kyc?.id_back_url || kyc?.selfie_url ||
             ["eingereicht", "in_pruefung", "verifiziert"].includes(String(kyc?.status ?? "")) ||
@@ -108,7 +110,7 @@ function AdminMitarbeiterPage() {
 
       })
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-  }, [applications, profiles, kycList, adminUserIds, userEmails]);
+  }, [applications, profiles, kycList, assignments, adminUserIds, userEmails, tenants]);
 
   function stagesFor(r: typeof rows[number]): Stage[] {
     const s = (state: Stage["state"], label: string, key: string): Stage => ({ key, label, state });
@@ -125,10 +127,11 @@ function AdminMitarbeiterPage() {
       r.status === "abgelehnt" ? "failed" :
       (r.contractSigned && r.idUploaded) ? "current" : "todo";
     return [
-      s(registered, "Registriert", "reg"),
+      s(registered, "Konto", "reg"),
       s(vertrag, "Vertrag", "contract"),
-      s(perso, "Perso", "id"),
-      s(aktiv, "Freigegeben", "active"),
+      s(perso, "Ausweis", "id"),
+      s(aktiv, "Freigeschaltet", "active"),
+      s(r.hasStartAssignment ? "done" : r.status === "angenommen" && r.startTaskConfigured ? "current" : "todo", r.startTaskConfigured ? "Startauftrag" : "Startauftrag fehlt", "task"),
     ];
   }
 
@@ -408,7 +411,7 @@ function AdminMitarbeiterPage() {
                                   onClick={() => setStatus(r.id, "angenommen")}
                                   className="h-7 gap-1 text-xs bg-emerald-600 hover:bg-emerald-700"
                                 >
-                                  <Check className="h-3 w-3" /> Annehmen
+                                  <Check className="h-3 w-3" /> Freischalten
                                 </Button>
                                 <Button
                                   size="sm" variant="outline"

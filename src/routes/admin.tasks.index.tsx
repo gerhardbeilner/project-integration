@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/tasks/")({
+  head: () => ({ meta: [{ title: "Auftrags-Übersicht – Admin-Portal" }, { name: "description", content: "Auftrags-Vorlagen erstellen und zuweisen." }, { property: "og:title", content: "Auftrags-Übersicht – Admin-Portal" }, { property: "og:description", content: "Aufträge und Vorlagen verwalten." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminTasksPage,
 });
 
@@ -198,9 +199,6 @@ function AdminTasksPage() {
         </div>
         <div className="flex gap-2">
           <Input placeholder="Suchen…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs h-8 text-sm" />
-          <Button size="sm" variant="outline" onClick={() => navigate("/admin/tasks/builder/new")} className="gap-1.5">
-            <Layers className="h-3.5 w-3.5" /> Builder
-          </Button>
           <Button size="sm" variant="outline" onClick={() => setShowBulkImport(true)} className="gap-1.5">
             <FileUp className="h-3.5 w-3.5" /> Aufträge importieren
           </Button>
@@ -263,9 +261,6 @@ function AdminTasksPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => navigate(`/admin/tasks/builder/${tpl.id}`)}>
-                        <Layers className="h-3 w-3 mr-1" /> Builder
-                      </Button>
                       <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => openEdit(tpl)}>
                         <Pencil className="h-3 w-3" />
                       </Button>

@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin/tenants")({
   head: () => ({ meta: [
-    { title: "Firmen & Archiv | Mitarbeiter-Portal" },
+    { title: "Firmen & Domains | Mitarbeiter-Portal" },
     { name: "description", content: "Firmen und Domains verwalten und ohne Datenverlust archivieren." },
-    { property: "og:title", content: "Firmen & Archiv | Mitarbeiter-Portal" },
+    { property: "og:title", content: "Firmen & Domains | Mitarbeiter-Portal" },
     { property: "og:description", content: "Verwaltung aktueller und archivierter Firmen." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -275,14 +275,7 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
             );
           })()}
         </div>
-        <div>
-          <Label className="text-xs">Hero-Titel</Label>
-          <Input value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} className="mt-1" />
-        </div>
-        <div>
-          <Label className="text-xs">Hero-Untertitel</Label>
-          <Input value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} className="mt-1" />
-        </div>
+
       </div>
 
       <div className="space-y-3 border-t border-border pt-4">
@@ -512,156 +505,18 @@ function TenantForm({ tenant, onSaved }: { tenant?: Tenant; onSaved: () => void 
   );
 }
 
-function DomainSwitchWizard({ tenant, onDone }: { tenant: Tenant; onDone: () => void }) {
-  const switchFn = useServerFn(switchToNewPrimaryDomain);
-  const { toast } = useToast();
-  const [step, setStep] = useState<1 | 2>(1);
-  const [newDomain, setNewDomain] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const currentPrimary = ((tenant as any).primary_domain ?? tenant.domain ?? "").toLowerCase();
-  const aliases: string[] = Array.isArray((tenant as any).domain_aliases) ? (tenant as any).domain_aliases : [];
-  const normalized = newDomain.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  const valid = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(normalized) && normalized !== currentPrimary;
-
-  const futureAliases = Array.from(new Set([...aliases.map((s) => s.toLowerCase()), currentPrimary].filter((a) => a && a !== normalized)));
-
-  const handleSubmit = async () => {
-    setBusy(true);
-    try {
-      const res = await switchFn({ data: { tenant_id: tenant.id, new_domain: normalized } });
-      toast({ title: "Domain gewechselt", description: `Aktive Versand-Domain ist jetzt ${res.primary_domain}.` });
-      onDone();
-    } catch (err: any) {
-      toast({ title: "Fehler", description: err?.message ?? "Wechsel fehlgeschlagen", variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span className={step >= 1 ? "font-semibold text-foreground" : ""}>1. Neue Domain</span>
-        <span>→</span>
-        <span className={step >= 2 ? "font-semibold text-foreground" : ""}>2. Bestätigung</span>
-      </div>
-
-      {step === 1 && (
-        <div className="space-y-3">
-          <div className="rounded-md bg-muted/50 p-3 text-xs space-y-1">
-            <p><span className="font-semibold">Aktuelle Primary:</span> <code className="font-mono">{currentPrimary || "—"}</code></p>
-            <p><span className="font-semibold">Bestehende Aliase:</span> <code className="font-mono">{aliases.join(", ") || "—"}</code></p>
-          </div>
-          <div>
-            <Label className="text-xs">Neue Domain (Primary)</Label>
-            <Input
-              autoFocus
-              value={newDomain}
-              onChange={(e) => setNewDomain(e.target.value)}
-              placeholder="digital-dgigmbh.com"
-              className="mt-1 font-mono"
-            />
-            {newDomain && !valid && (
-              <p className="text-[11px] text-destructive mt-1">
-                {normalized === currentPrimary ? "Bereits aktive Primary." : "Ungültiges Domain-Format."}
-              </p>
-            )}
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button size="sm" disabled={!valid} onClick={() => setStep(2)}>Weiter →</Button>
-          </div>
-        </div>
-      )}
-
-      {step === 2 && (
-        <div className="space-y-3">
-          <div className="rounded-md border border-border p-3 space-y-2 text-xs">
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Neue Primary-Domain</p>
-                <code className="font-mono text-foreground">{normalized}</code>
-                <p className="text-muted-foreground mt-1">Neue Mails (Login, Reminder, Onboarding) gehen ab sofort von dieser Domain raus.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2 pt-2 border-t border-border">
-              <ArrowRightLeft className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Aliase nach Wechsel</p>
-                <code className="font-mono text-foreground">{futureAliases.join(", ") || "—"}</code>
-                <p className="text-muted-foreground mt-1">Bewerber, die alte Links/Mails aufrufen, landen weiterhin im richtigen Tenant.</p>
-              </div>
-            </div>
-          </div>
-          <div className="rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 p-3 text-[11px] text-amber-900 dark:text-amber-100">
-            <p className="font-semibold mb-1">⚠ Wichtig vor dem Wechsel</p>
-            <ul className="list-disc list-inside space-y-0.5">
-              <li>SMTP-Absender (<code>sender_email</code>) muss zur neuen Domain passen (sonst Spam-Risiko).</li>
-              <li>DNS (SPF/DKIM/DMARC) für <code>{normalized}</code> muss eingerichtet sein.</li>
-              <li>Im Anschluss kannst du auf <code>/admin/recovery</code> die Bewerber/Mitarbeiter über den Wechsel informieren.</li>
-            </ul>
-          </div>
-          <div className="flex justify-between gap-2 pt-2">
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setStep(1)}>← Zurück</Button>
-            <Button size="sm" disabled={busy} onClick={handleSubmit} className="gap-2">
-              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Wechsel durchführen
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function AdminTenantsPage() {
 
   const { tenants: allTenants, loading, reload } = useAllTenants(true);
-  const [showArchive, setShowArchive] = useState(false);
-  const tenants = visibleInArchive(allTenants, showArchive);
+  const tenants = visibleInArchive(allTenants, false);
   const archiveFn = useServerFn(setPortalArchive);
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [editTenant, setEditTenant] = useState<Tenant | undefined>();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [switchTenant, setSwitchTenant] = useState<Tenant | undefined>();
   const { toast } = useToast();
   const setDnsFn = useServerFn(setLandingDnsRecord);
   const { data: readiness, loading: readinessLoading, reload: reloadReadiness } = useTenantReadiness();
   const [readinessTenantId, setReadinessTenantId] = useState<string | null>(null);
-
-  const setupDns = async (t: Tenant) => {
-    const { data: fastRows } = await supabase
-      .from("landing_pages")
-      .select("id")
-      .eq("tenant_id", t.id)
-      .eq("flow_type", "fast")
-      .limit(1);
-    if (!fastRows || !fastRows.length) {
-      toast({
-        title: "portal.<domain> nicht nötig",
-        description: "Tenant hat keine Fasttrack-Landing — Subdomain wird nur für Fasttrack angelegt.",
-      });
-      return;
-    }
-    const primary = ((t as any).primary_domain ?? t.domain ?? "").toLowerCase();
-    const aliases: string[] = Array.isArray((t as any).domain_aliases) ? (t as any).domain_aliases : [];
-    const hosts = Array.from(new Set([primary, ...aliases].filter(Boolean))).map((d) => `portal.${d}`);
-    for (const host of hosts) {
-      try {
-        await setDnsFn({ data: { domain: host, ip: PORTAL_SERVER_IP, proxied: true } });
-        toast({ title: "DNS gesetzt", description: `${host} → ${PORTAL_SERVER_IP}` });
-      } catch (err: any) {
-        toast({
-          title: "DNS fehlgeschlagen",
-          description: `${host}: ${err?.message ?? "Zone erst syncen"}`,
-          variant: "destructive",
-        });
-      }
-    }
-  };
-
-
 
   const toggleActive = async (t: Tenant) => {
     await supabase.from("tenants").update({ is_active: !t.is_active }).eq("id", t.id);
@@ -726,10 +581,9 @@ function AdminTenantsPage() {
     <div className="p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-heading font-bold text-foreground">Domains / Tenants</h1>
-          <p className="text-xs text-muted-foreground">{tenants.length} Domains verwaltet</p>
+          <h1 className="text-lg font-heading font-bold text-foreground">Firmen & Domains</h1>
+          <p className="text-xs text-muted-foreground">{tenants.length} Firmen · Absender, Firmendaten und Startauftrag</p>
         </div>
-        <div className="flex items-center gap-2"><Switch id="tenant-archive" checked={showArchive} onCheckedChange={setShowArchive} /><Label htmlFor="tenant-archive">Archiv anzeigen</Label></div>
         <Dialog open={dialogOpen} onOpenChange={(v) => { setDialogOpen(v); if (!v) setEditTenant(undefined); }}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-1"><Plus className="h-3.5 w-3.5" /> Domain hinzufügen</Button>
@@ -746,7 +600,7 @@ function AdminTenantsPage() {
       <StartTaskSettings />
 
       {tenants.length === 0 ? (
-        <EmptyState icon={Globe} title={showArchive ? "Archiv ist leer" : "Keine Domains"} description="Füge deine erste Domain hinzu, um Landing Pages zu verwalten." actionLabel="Domain hinzufügen" onAction={() => setDialogOpen(true)} />
+        <EmptyState icon={Globe} title="Keine Firmen" description="Füge deine erste Domain hinzu, um Landing Pages zu verwalten." actionLabel="Domain hinzufügen" onAction={() => setDialogOpen(true)} />
       ) : (
         <div className="grid gap-3">
           {tenants.map((t) => (
@@ -754,7 +608,7 @@ function AdminTenantsPage() {
               <CardContent className="py-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: t.primary_color + "20" }}>
-                    <Globe className="h-5 w-5" style={{ color: t.primary_color ?? undefined }} />
+                    <span className="text-sm font-semibold" style={{ color: t.primary_color ?? undefined }}>{t.name.slice(0, 2).toUpperCase()}</span>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-foreground">{t.name}</p>
@@ -793,12 +647,6 @@ function AdminTenantsPage() {
                     <Button variant="ghost" size="sm" disabled={!!t.archived_at} onClick={() => toggleActive(t)} className="text-xs">
                       {t.is_active ? "Deaktivieren" : "Aktivieren"}
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" title="Domain wechseln (Wizard)" onClick={() => setSwitchTenant(t)}>
-                      <ArrowRightLeft className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" title="portal.<domain>+Aliases DNS anlegen/aktualisieren" onClick={() => setupDns(t)}>
-                      <Globe className="h-3.5 w-3.5" />
-                    </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditTenant(t); setDialogOpen(true); }}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
@@ -814,20 +662,6 @@ function AdminTenantsPage() {
           ))}
         </div>
       )}
-
-      <Dialog open={!!switchTenant} onOpenChange={(v) => { if (!v) setSwitchTenant(undefined); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Domain-Wechsel · {switchTenant?.name}</DialogTitle>
-          </DialogHeader>
-          {switchTenant && (
-            <DomainSwitchWizard
-              tenant={switchTenant}
-              onDone={() => { setSwitchTenant(undefined); reload(); }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
 
       <TenantReadinessDialog
         readiness={readinessTenantId ? readiness[readinessTenantId] : undefined}

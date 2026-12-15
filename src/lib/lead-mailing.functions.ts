@@ -10,13 +10,12 @@ async function requireAdmin(ctx: { supabase: any; userId: string }) {
   if (!data) throw new Error("Nicht autorisiert");
 }
 
-/** Postfach-Zugriff: Admin (alles) oder Caller (nur zugewiesene Personen, per RLS). */
+/** Shared mailbox access is administrator-only; legacy caller accounts are retained. */
 async function requireMailAccess(ctx: { supabase: any; userId: string }): Promise<"admin" | "caller"> {
   const { data, error } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
   if (error) throw new Error(error.message);
   const roles = (data ?? []).map((r: any) => String(r.role));
   if (roles.includes("admin")) return "admin";
-  if (roles.includes("caller")) return "caller";
   throw new Error("Nicht autorisiert");
 }
 

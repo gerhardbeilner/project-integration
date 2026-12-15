@@ -284,8 +284,6 @@ function AppointmentsPage() {
                 Sofern mit Ihrem Teamleiter nicht anders abgesprochen, können Sie:
               </p>
               <ul className="text-[11px] text-foreground/80 space-y-0.5 pl-2">
-                <li>• maximal einen Termin für denselben Tag buchen</li>
-                <li>• maximal {MAX_FUTURE_BOOKINGS} Termine im Voraus buchen</li>
               </ul>
             </div>
 
@@ -397,13 +395,6 @@ function AppointmentsPage() {
               {submitting ? "Buchen…" : "Jetzt Termin buchen"}
             </Button>
 
-            {/* Progress dots */}
-            <div className="flex items-center justify-center gap-1.5 pt-1">
-              {Array.from({ length: MAX_FUTURE_BOOKINGS }).map((_, i) => (
-                <div key={i} className={cn("h-1.5 w-4 rounded-full transition-all", i < activeFutureBookings.length ? "bg-primary" : "bg-muted")} />
-              ))}
-              <span className="text-[10px] font-medium text-muted-foreground ml-1">{activeFutureBookings.length}/{MAX_FUTURE_BOOKINGS}</span>
-            </div>
           </CardContent>
         </Card>
 
@@ -435,7 +426,7 @@ function AppointmentsPage() {
               <div className="flex items-start gap-2 pt-2 border-t border-border">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-500 mt-0.5 shrink-0" />
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Mindestens 24 Stunden Vorlauf · ein Termin pro Tag · max. {MAX_FUTURE_BOOKINGS} offene Termine.
+                  Bitte wählen Sie einen verfügbaren Termin.
                 </p>
               </div>
             </div>

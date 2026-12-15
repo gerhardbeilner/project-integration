@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useTenant } from "@/contexts/TenantContext";
+import { buildSupportHref } from "@/lib/whatsapp-support";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface WhatsAppSupport {
@@ -14,12 +16,7 @@ let inflight: Promise<WhatsAppSupport> | null = null;
 
 /** Baut aus Nummer oder Link eine gültige WhatsApp-URL. */
 export function buildWhatsAppHref(raw: string | null | undefined): string | null {
-  const value = String(raw ?? "").trim();
-  if (!value) return null;
-  if (/^https?:\/\//i.test(value)) return value;
-  const digits = value.replace(/[^0-9]/g, "");
-  if (digits.length < 6) return null;
-  return `https://wa.me/${digits}`;
+  return buildSupportHref(raw);
 }
 
 async function load(): Promise<WhatsAppSupport> {
@@ -45,13 +42,25 @@ async function load(): Promise<WhatsAppSupport> {
 }
 
 export function useWhatsAppSupport(): WhatsAppSupport {
+  const { tenant } = useTenant();
   const [state, setState] = useState<WhatsAppSupport>(cache ?? EMPTY);
 
   useEffect(() => {
     let active = true;
-    load().then((s) => { if (active) setState(s); });
+    (async () => {
+      if(tenant?.id){
+        const {data,error}=await (supabase.rpc as any)('get_public_tenant_support',{p_tenant:tenant.id});
+        const row=Array.isArray(data)?data[0]:data;
+        if(!error&&row&&row.whatsapp_enabled!==null){
+          const href=row.whatsapp_enabled?buildSupportHref(row.whatsapp_number,row.whatsapp_greeting??''):null;
+          if(active)setState({enabled:!!href,href});return;
+        }
+        if(tenant.whatsapp_number){const href=buildSupportHref(tenant.whatsapp_number);if(active)setState({enabled:!!href,href});return;}
+      }
+      const support=await load();if(active)setState(support);
+    })();
     return () => { active = false; };
-  }, []);
+  }, [tenant?.id,tenant?.whatsapp_number]);
 
   return state;
 }

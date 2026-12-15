@@ -72,6 +72,7 @@ import { Route as AdminTransactionsRouteImport } from './routes/admin.transactio
 import { Route as AdminUploadsRouteImport } from './routes/admin.uploads'
 import { Route as AdminVermittlungRouteImport } from './routes/admin.vermittlung'
 import { Route as AdminWebidSimRouteImport } from './routes/admin.webid-sim'
+import { Route as AdminWhatsappRouteImport } from './routes/admin.whatsapp'
 import { Route as AuthConfirmedRouteImport } from './routes/auth.confirmed'
 import { Route as BewerbungIndexRouteImport } from './routes/bewerbung.index'
 import { Route as BewerbungVerbindenRouteImport } from './routes/bewerbung.verbinden'
@@ -424,6 +425,11 @@ const AdminWebidSimRoute = AdminWebidSimRouteImport.update({
   path: '/webid-sim',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminWhatsappRoute = AdminWhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AuthConfirmedRoute = AuthConfirmedRouteImport.update({
   id: '/auth/confirmed',
   path: '/auth/confirmed',
@@ -687,6 +693,7 @@ export interface FileRoutesByFullPath {
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/vermittlung': typeof AdminVermittlungRoute
   '/admin/webid-sim': typeof AdminWebidSimRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
   '/auth/confirmed': typeof AuthConfirmedRoute
   '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
   '/fragen/$token': typeof FragenTokenRoute
@@ -787,6 +794,7 @@ export interface FileRoutesByTo {
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/vermittlung': typeof AdminVermittlungRoute
   '/admin/webid-sim': typeof AdminWebidSimRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
   '/auth/confirmed': typeof AuthConfirmedRoute
   '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
   '/fragen/$token': typeof FragenTokenRoute
@@ -890,6 +898,7 @@ export interface FileRoutesById {
   '/admin/uploads': typeof AdminUploadsRoute
   '/admin/vermittlung': typeof AdminVermittlungRoute
   '/admin/webid-sim': typeof AdminWebidSimRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
   '/auth/confirmed': typeof AuthConfirmedRoute
   '/bewerbung/verbinden': typeof BewerbungVerbindenRoute
   '/fragen/$token': typeof FragenTokenRoute
@@ -993,6 +1002,7 @@ export interface FileRouteTypes {
     | '/admin/uploads'
     | '/admin/vermittlung'
     | '/admin/webid-sim'
+    | '/admin/whatsapp'
     | '/auth/confirmed'
     | '/bewerbung/verbinden'
     | '/fragen/$token'
@@ -1093,6 +1103,7 @@ export interface FileRouteTypes {
     | '/admin/uploads'
     | '/admin/vermittlung'
     | '/admin/webid-sim'
+    | '/admin/whatsapp'
     | '/auth/confirmed'
     | '/bewerbung/verbinden'
     | '/fragen/$token'
@@ -1195,6 +1206,7 @@ export interface FileRouteTypes {
     | '/admin/uploads'
     | '/admin/vermittlung'
     | '/admin/webid-sim'
+    | '/admin/whatsapp'
     | '/auth/confirmed'
     | '/bewerbung/verbinden'
     | '/fragen/$token'
@@ -1725,6 +1737,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWebidSimRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/whatsapp': {
+      id: '/admin/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/admin/whatsapp'
+      preLoaderRoute: typeof AdminWhatsappRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/auth/confirmed': {
       id: '/auth/confirmed'
       path: '/auth/confirmed'
@@ -2088,6 +2107,7 @@ interface AdminRouteChildren {
   AdminUploadsRoute: typeof AdminUploadsRoute
   AdminVermittlungRoute: typeof AdminVermittlungRoute
   AdminWebidSimRoute: typeof AdminWebidSimRoute
+  AdminWhatsappRoute: typeof AdminWhatsappRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminAssignmentsAssignmentIdRoute: typeof AdminAssignmentsAssignmentIdRoute
   AdminTasksIndexRoute: typeof AdminTasksIndexRoute
@@ -2129,6 +2149,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminUploadsRoute: AdminUploadsRoute,
   AdminVermittlungRoute: AdminVermittlungRoute,
   AdminWebidSimRoute: AdminWebidSimRoute,
+  AdminWhatsappRoute: AdminWhatsappRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminAssignmentsAssignmentIdRoute: AdminAssignmentsAssignmentIdRoute,
   AdminTasksIndexRoute: AdminTasksIndexRoute,

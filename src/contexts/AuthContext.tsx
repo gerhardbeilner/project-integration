@@ -125,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         isStaff,
         isCaller,
-        canAccessAdmin: isAdmin || isStaff || isCaller,
+        canAccessAdmin: isAdmin,
         loading,
         signOut,
       }}

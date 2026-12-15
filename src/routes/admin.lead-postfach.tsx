@@ -1,8 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-// Das Lead-Postfach ist im gemeinsamen Postfach aufgegangen.
+// Retired administration surface; stored records and delivery services remain intact.
 export const Route = createFileRoute("/admin/lead-postfach")({
-  beforeLoad: () => {
-    throw redirect({ to: "/admin/postfach", replace: true });
-  },
+  beforeLoad: () => { throw redirect({ to: "/admin" }); },
 });

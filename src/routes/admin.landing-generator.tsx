@@ -1597,7 +1597,7 @@ document.addEventListener('submit', function(e){
                   </summary>
                   <div className="mt-3 space-y-2">
                     <p className="text-[11px] text-muted-foreground">
-                      ⚠️ <strong>Sobald hier Text steht, wird der globale Default aus <a href="/admin/ai-settings" className="underline">AI-Settings</a> für diese Landing komplett ignoriert.</strong> Leer lassen = globaler Default greift.
+                      ⚠️ <strong>Sobald hier Text steht, wird der globale Default aus den bisherigen KI-Einstellungen für diese Landing komplett ignoriert.</strong> Leer lassen = globaler Default greift.
                     </p>
                     <Textarea
                       rows={6}

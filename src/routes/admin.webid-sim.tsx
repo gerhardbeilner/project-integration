@@ -16,11 +16,13 @@ export const Route = createFileRoute("/admin/webid-sim")({
   component: WebIdSimPage,
   head: () => ({
     meta: [
-      { title: "WebID-Simulation – Admin" },
+      { title: "WebID – Admin" },
       { name: "description", content: "Simulationsdomains und die Hinweis-Meldung für die WebID-Umgebung verwalten." },
-      { property: "og:title", content: "WebID-Simulation – Admin" },
+      { property: "og:title", content: "WebID – Admin" },
       { property: "og:description", content: "Simulationsdomains und die Hinweis-Meldung für die WebID-Umgebung verwalten." },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });
@@ -44,13 +46,12 @@ function WebIdSimPage() {
     <div className="space-y-6 p-4 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
-          <ShieldAlert className="h-6 w-6 text-primary" /> WebID-Simulation
+          <ShieldAlert className="h-6 w-6 text-primary" /> WebID
         </h1>
         <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-          Domains verwalten und die Hinweis-Meldung pflegen. Pro Domain wählbar:{" "}
-          <strong>Simulation</strong> (Overlay, Submits blockiert) oder <strong>Tunnel</strong>{" "}
-          (echter Durchgang, Overlay bleibt oben). Die Meldung erscheint automatisch auf allen
-          Seiten — sobald hier geändert, wenige Sekunden später live.
+          Schulungsdomains und ihren sichtbaren Hinweis verwalten. Dies ist keine eigene Identifikation:
+          Eine echte Identifikation erfolgt ausschließlich beim Originalanbieter. Die Hauptdomain webid-portal.com
+          wird nach dem Server-Update direkt auf https://webid-gateway.com/ weitergeleitet.
         </p>
       </div>
 
@@ -70,7 +71,7 @@ function WebIdSimPage() {
 const EMPTY_DOMAIN = {
   domain: "",
   display_name: "",
-  target_origin: "https://webid-gateway.de",
+  target_origin: "https://webid-gateway.com",
   logo_url: "",
   topbar_text: "SIMULATIONSUMGEBUNG – Keine echte Identifikation. Zu Schulungszwecken.",
   allow_submit: false,
@@ -103,7 +104,7 @@ function DomainsTab() {
     const payload = {
       domain: form.domain.trim().toLowerCase(),
       display_name: form.display_name.trim(),
-      target_origin: form.target_origin.trim() || "https://webid-gateway.de",
+      target_origin: form.target_origin.trim() || "https://webid-gateway.com",
       logo_url: form.logo_url.trim() || null,
       topbar_text: form.topbar_text.trim(),
       allow_submit: form.allow_submit,
@@ -134,7 +135,7 @@ function DomainsTab() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Plus className="h-4 w-4" /> Neue Sim-Domain</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base flex items-center gap-2"><Plus className="h-4 w-4" /> Schulungsdomain hinzufügen</CardTitle></CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
           <div>
             <Label>Domain (ohne https)</Label>
@@ -145,32 +146,16 @@ function DomainsTab() {
             <Input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} placeholder="Kunde – Schulung" />
           </div>
           <div>
-            <Label>Ziel-Origin</Label>
+            <Label>Zieladresse</Label>
             <Input value={form.target_origin} onChange={(e) => setForm({ ...form, target_origin: e.target.value })} />
-          </div>
-          <div>
-            <Label>Modus</Label>
-            <select className="mt-1 w-full h-10 rounded-md border border-input bg-background px-2 text-sm"
-              value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value as SimMode })}>
-              <option value="simulation">Simulation (Overlay, Submits blockiert)</option>
-              <option value="tunnel">Tunnel (echter Durchgang, Overlay oben)</option>
-            </select>
-          </div>
-          <div>
-            <Label>Logo-URL (unten rechts, optional)</Label>
-            <Input value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })} />
           </div>
           <div className="md:col-span-2">
             <Label>Topbar-Text</Label>
             <Input value={form.topbar_text} onChange={(e) => setForm({ ...form, topbar_text: e.target.value })} />
           </div>
-          <div className="md:col-span-2">
-            <Label>Notizen</Label>
-            <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
-          </div>
           <div className="flex items-center gap-2 md:col-span-2">
             <Switch checked={form.allow_submit} onCheckedChange={(v) => setForm({ ...form, allow_submit: v })} />
-            <span className="text-sm">POST/Submit an Original weiterreichen</span>
+            <span className="text-sm">Formulare an den Originalanbieter senden (nur mit dessen Zustimmung)</span>
           </div>
           <div className="md:col-span-2">
             <Button onClick={create} disabled={saving}>
@@ -217,14 +202,7 @@ function DomainsTab() {
                   <label className="flex items-center gap-2">
                     <Switch checked={r.allow_submit} onCheckedChange={(v) => update(r.id, { allow_submit: v })} /><span>Submit an Original</span>
                   </label>
-                  <label className="flex items-center gap-2">
-                    <span>Modus:</span>
-                    <select className="h-7 rounded-md border border-input bg-background px-2 text-xs"
-                      value={r.mode} onChange={(e) => update(r.id, { mode: e.target.value as SimMode })}>
-                      <option value="simulation">Simulation</option>
-                      <option value="tunnel">Tunnel</option>
-                    </select>
-                  </label>
+
                 </div>
               </div>
             );
